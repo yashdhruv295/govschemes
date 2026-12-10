@@ -1,0 +1,468 @@
+[
+  {
+    "id": "pm-kisan",
+    "name": "PM-KISAN Samman Nidhi",
+    "ministry": "Ministry of Agriculture & Farmers Welfare",
+    "level": "central",
+    "category": "farmers",
+    "benefits": "₹6,000 per year, paid in 3 instalments of ₹2,000 directly into the bank account.",
+    "description": "Income support for farmer families who own cultivable land.",
+    "documents": ["aadhaar", "land_record", "bank_passbook", "mobile"],
+    "howToApply": [
+      "Go to the PM-KISAN website and choose 'New Farmer Registration', or visit your nearest CSC.",
+      "Enter your Aadhaar number, land details and bank details.",
+      "Complete e-KYC with OTP or at a CSC.",
+      "Check your status on the website using 'Know Your Status'."
+    ],
+    "checkAlso": [
+      "Families with a member who is a constitutional post holder, doctor, engineer, lawyer or CA, or who gets a pension of ₹10,000+ per month, are not eligible.",
+      "Land must be in the farmer's name in land records."
+    ],
+    "officialLink": "https://pmkisan.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "occupations": ["farmer"], "ownsLand": true, "excludeTaxPayer": true, "excludeGovtEmployee": true }
+  },
+  {
+    "id": "pmfby",
+    "name": "Pradhan Mantri Fasal Bima Yojana (Crop Insurance)",
+    "ministry": "Ministry of Agriculture & Farmers Welfare",
+    "level": "central",
+    "category": "farmers",
+    "benefits": "Insurance for crop loss due to natural disasters, pests and diseases. Farmer pays a low premium: 2% for Kharif, 1.5% for Rabi, 5% for commercial and horticulture crops.",
+    "description": "Crop insurance for all farmers, including tenant farmers and sharecroppers, growing notified crops in notified areas.",
+    "documents": ["aadhaar", "land_record", "bank_passbook", "sowing_certificate"],
+    "howToApply": [
+      "Apply through your bank, CSC, insurance company agent or the PMFBY website before the cut-off date of the season.",
+      "Give details of the crop you sowed and your land.",
+      "Pay your share of the premium and keep the receipt."
+    ],
+    "checkAlso": ["The crop and your area must be notified by the state for that season.", "Each season has its own last date."],
+    "officialLink": "https://pmfby.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "occupations": ["farmer"] }
+  },
+  {
+    "id": "pm-jay",
+    "name": "Ayushman Bharat – PM Jan Arogya Yojana (PM-JAY)",
+    "ministry": "Ministry of Health & Family Welfare (National Health Authority)",
+    "level": "central",
+    "category": "health",
+    "benefits": "Free cashless hospital treatment up to ₹5 lakh per family per year at empanelled government and private hospitals.",
+    "description": "Health cover for poor and vulnerable families. All senior citizens aged 70 and above are also covered, whatever their income.",
+    "documents": ["aadhaar", "ration_card", "mobile"],
+    "howToApply": [
+      "Check if your family is listed on the beneficiary website (beneficiary.nha.gov.in) or at a CSC / empanelled hospital.",
+      "Complete Aadhaar e-KYC and download your Ayushman card.",
+      "Show the Ayushman card at any empanelled hospital for free treatment."
+    ],
+    "checkAlso": ["Your family must be in the PM-JAY beneficiary list (based on SECC data and state lists), except for people aged 70+."],
+    "officialLink": "https://pmjay.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "anyOf": [{ "rationCards": ["aay", "phh"] }, { "minAge": 70 }] }
+  },
+  {
+    "id": "mjpjay",
+    "name": "Mahatma Jyotirao Phule Jan Arogya Yojana (MJPJAY)",
+    "ministry": "Public Health Department, Government of Maharashtra",
+    "level": "state",
+    "category": "health",
+    "benefits": "Free cashless treatment for listed surgeries and therapies at empanelled hospitals in Maharashtra, run together with Ayushman Bharat.",
+    "description": "Maharashtra's health insurance scheme for ration-card holder families.",
+    "documents": ["aadhaar", "ration_card", "domicile"],
+    "howToApply": [
+      "Visit an empanelled hospital and meet the 'Arogyamitra' at the help desk.",
+      "Show your ration card and Aadhaar card.",
+      "The hospital gets approval and you get treatment without paying."
+    ],
+    "checkAlso": ["Check the current list of covered treatments and hospitals on the official website."],
+    "officialLink": "https://www.jeevandayee.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "states": ["Maharashtra"], "rationCards": ["aay", "phh", "normal"] }
+  },
+  {
+    "id": "pmay-g",
+    "name": "Pradhan Mantri Awas Yojana – Gramin (PMAY-G)",
+    "ministry": "Ministry of Rural Development",
+    "level": "central",
+    "category": "housing",
+    "benefits": "Financial help to build a pucca house: ₹1.2 lakh in plain areas and ₹1.3 lakh in hilly / difficult areas, plus support for a toilet and wage days under MGNREGA.",
+    "description": "Housing for rural families who are homeless or live in kutcha / damaged houses.",
+    "documents": ["aadhaar", "bank_passbook", "job_card", "photo"],
+    "howToApply": [
+      "Contact your Gram Panchayat. Beneficiaries are selected from the Awaas+ survey and approved by the Gram Sabha.",
+      "If your name is in the list, give your Aadhaar, bank and MGNREGA job card details.",
+      "Money is paid in instalments as construction progresses."
+    ],
+    "checkAlso": ["Your name must be in the Awaas+ / SECC list approved by the Gram Sabha.", "Families with a pucca house, a four-wheeler, or a member in a government job are excluded."],
+    "officialLink": "https://pmayg.nic.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "areas": ["rural"], "noPuccaHouse": true, "excludeTaxPayer": true, "excludeGovtEmployee": true }
+  },
+  {
+    "id": "pmuy",
+    "name": "Pradhan Mantri Ujjwala Yojana (Free LPG Connection)",
+    "ministry": "Ministry of Petroleum & Natural Gas",
+    "level": "central",
+    "category": "women",
+    "benefits": "Free LPG connection in the name of the woman of the household, with a first refill and stove support.",
+    "description": "Clean cooking gas for women from poor households.",
+    "documents": ["aadhaar", "ration_card", "bank_passbook", "photo"],
+    "howToApply": [
+      "Apply online on the PMUY website or at your nearest LPG distributor.",
+      "Fill the KYC form with Aadhaar and ration card details.",
+      "The connection is given in the woman's name."
+    ],
+    "checkAlso": ["No one in the household should already have an LPG connection."],
+    "officialLink": "https://www.pmuy.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "genders": ["female"], "minAge": 18, "rationCards": ["aay", "phh"] }
+  },
+  {
+    "id": "ssy",
+    "name": "Sukanya Samriddhi Yojana",
+    "ministry": "Ministry of Finance (Post Office / Banks)",
+    "level": "central",
+    "category": "children",
+    "benefits": "High-interest, tax-free savings account for a girl child's education and marriage. Deposit from ₹250 to ₹1.5 lakh per year.",
+    "description": "Savings scheme that parents can open for a daughter below 10 years of age.",
+    "documents": ["birth_cert_girl", "aadhaar", "photo", "address_proof"],
+    "howToApply": [
+      "Visit any post office or authorised bank branch.",
+      "Fill the SSY account opening form for your daughter.",
+      "Deposit at least ₹250 to open the account."
+    ],
+    "checkAlso": ["Maximum 2 accounts per family (3 in case of twins/triplets)."],
+    "officialLink": "https://www.indiapost.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "daughterUnder10": true }
+  },
+  {
+    "id": "apy",
+    "name": "Atal Pension Yojana",
+    "ministry": "Ministry of Finance (PFRDA)",
+    "level": "central",
+    "category": "pension",
+    "benefits": "Guaranteed monthly pension of ₹1,000 to ₹5,000 after age 60, depending on your contribution.",
+    "description": "Pension scheme for workers in the unorganised sector. You pay a small monthly amount from age 18–40.",
+    "documents": ["aadhaar", "bank_passbook", "mobile"],
+    "howToApply": [
+      "Visit the bank or post office where you have a savings account.",
+      "Fill the APY form and choose your pension amount.",
+      "The monthly contribution is auto-debited from your account."
+    ],
+    "checkAlso": ["You need a savings bank account."],
+    "officialLink": "https://www.jansuraksha.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "minAge": 18, "maxAge": 40, "excludeTaxPayer": true }
+  },
+  {
+    "id": "pmjjby",
+    "name": "Pradhan Mantri Jeevan Jyoti Bima Yojana",
+    "ministry": "Ministry of Finance",
+    "level": "central",
+    "category": "insurance",
+    "benefits": "Life insurance of ₹2 lakh for death due to any reason, for a premium of ₹436 per year.",
+    "description": "Low-cost life insurance for people aged 18 to 50 with a bank or post office account.",
+    "documents": ["aadhaar", "bank_passbook"],
+    "howToApply": [
+      "Ask your bank or post office, or use your bank's app / net banking.",
+      "Give consent for auto-debit of the yearly premium.",
+      "Name a nominee."
+    ],
+    "checkAlso": ["You need a savings bank or post office account."],
+    "officialLink": "https://www.jansuraksha.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "minAge": 18, "maxAge": 50 }
+  },
+  {
+    "id": "pmsby",
+    "name": "Pradhan Mantri Suraksha Bima Yojana",
+    "ministry": "Ministry of Finance",
+    "level": "central",
+    "category": "insurance",
+    "benefits": "Accident insurance: ₹2 lakh for accidental death or full disability, ₹1 lakh for partial disability, for ₹20 per year.",
+    "description": "Very low-cost accident cover for people aged 18 to 70 with a bank or post office account.",
+    "documents": ["aadhaar", "bank_passbook"],
+    "howToApply": [
+      "Ask your bank or post office, or use your bank's app / net banking.",
+      "Give consent for auto-debit of ₹20 per year.",
+      "Name a nominee."
+    ],
+    "checkAlso": ["You need a savings bank or post office account."],
+    "officialLink": "https://www.jansuraksha.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "minAge": 18, "maxAge": 70 }
+  },
+  {
+    "id": "mudra",
+    "name": "Pradhan Mantri Mudra Yojana (Business Loan)",
+    "ministry": "Ministry of Finance",
+    "level": "central",
+    "category": "business",
+    "benefits": "Collateral-free loans for small businesses: Shishu (up to ₹50,000), Kishore (up to ₹5 lakh), Tarun (up to ₹10 lakh) and Tarun Plus (up to ₹20 lakh).",
+    "description": "Loans for non-farm small and micro businesses: shops, small manufacturing, services, food stalls and more.",
+    "documents": ["aadhaar", "address_proof", "photo", "business_plan", "bank_passbook"],
+    "howToApply": [
+      "Prepare a simple business plan.",
+      "Apply at any bank, NBFC or MFI, or through the Jan Samarth portal.",
+      "The bank checks your plan and gives the loan."
+    ],
+    "checkAlso": ["Tarun Plus is only for those who repaid an earlier Tarun loan."],
+    "officialLink": "https://www.mudra.org.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "minAge": 18, "occupations": ["business", "street_vendor", "artisan", "unemployed"] }
+  },
+  {
+    "id": "pm-svanidhi",
+    "name": "PM SVANidhi (Street Vendor Loan)",
+    "ministry": "Ministry of Housing & Urban Affairs",
+    "level": "central",
+    "category": "business",
+    "benefits": "Collateral-free working capital loans for street vendors; a bigger loan becomes available after each one is repaid on time, plus cashback on digital payments.",
+    "description": "Helps street vendors restart and grow their business.",
+    "documents": ["aadhaar", "vendor_certificate", "bank_passbook", "mobile"],
+    "howToApply": [
+      "Apply on the PM SVANidhi portal, through a CSC, or at a bank.",
+      "Give your vending certificate / ID card or a letter of recommendation from the urban local body.",
+      "Complete e-KYC with your Aadhaar-linked mobile."
+    ],
+    "checkAlso": ["You must be a street vendor in an urban area (or nearby area) identified by the urban local body."],
+    "officialLink": "https://pmsvanidhi.mohua.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "occupations": ["street_vendor"] }
+  },
+  {
+    "id": "pm-vishwakarma",
+    "name": "PM Vishwakarma",
+    "ministry": "Ministry of MSME",
+    "level": "central",
+    "category": "business",
+    "benefits": "Recognition certificate and ID, skill training with stipend, ₹15,000 toolkit incentive, and collateral-free loans up to ₹3 lakh at low interest.",
+    "description": "Support for traditional artisans and craftspeople in 18 trades like carpenter, blacksmith, potter, tailor, cobbler, barber, washerman and mason.",
+    "documents": ["aadhaar", "bank_passbook", "mobile", "ration_card"],
+    "howToApply": [
+      "Register at a CSC with Aadhaar and mobile.",
+      "Your application is checked by the Gram Panchayat / urban local body, then the district committee.",
+      "After approval, you get the certificate and can join training."
+    ],
+    "checkAlso": ["You must work in one of the 18 listed trades.", "Only one member per family can benefit."],
+    "officialLink": "https://pmvishwakarma.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "minAge": 18, "occupations": ["artisan"], "excludeGovtEmployee": true }
+  },
+  {
+    "id": "stand-up-india",
+    "name": "Stand-Up India",
+    "ministry": "Ministry of Finance (SIDBI)",
+    "level": "central",
+    "category": "business",
+    "benefits": "Bank loans from ₹10 lakh to ₹1 crore to start a new business in manufacturing, services, trading or agri-allied activities.",
+    "description": "For SC / ST and women entrepreneurs starting a new (greenfield) enterprise.",
+    "documents": ["aadhaar", "caste_cert", "business_plan", "address_proof", "photo"],
+    "howToApply": [
+      "Register on the Stand-Up Mitra portal or visit a bank branch.",
+      "Submit your project report and documents.",
+      "The bank checks the project and gives the loan."
+    ],
+    "checkAlso": ["It must be your first (new) business.", "For a company, at least 51% must be owned by an SC/ST person or a woman."],
+    "officialLink": "https://www.standupmitra.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "minAge": 18, "occupations": ["business", "unemployed", "artisan"], "anyOf": [{ "categories": ["sc", "st"] }, { "genders": ["female"] }] }
+  },
+  {
+    "id": "e-shram",
+    "name": "e-Shram Card (Unorganised Workers)",
+    "ministry": "Ministry of Labour & Employment",
+    "level": "central",
+    "category": "workers",
+    "benefits": "Free registration and UAN card for unorganised workers, accident insurance cover of ₹2 lakh, and easier access to other welfare schemes.",
+    "description": "National database of unorganised workers like construction workers, farm labourers, vendors, domestic workers and gig workers.",
+    "documents": ["aadhaar", "bank_passbook", "mobile"],
+    "howToApply": [
+      "Register free on the e-Shram portal with your Aadhaar-linked mobile, or at a CSC.",
+      "Fill in your work and bank details.",
+      "Download your e-Shram card."
+    ],
+    "checkAlso": ["You should not be a member of EPFO or ESIC."],
+    "officialLink": "https://eshram.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "minAge": 16, "maxAge": 59, "occupations": ["labourer", "street_vendor", "farmer", "artisan", "homemaker", "unemployed"], "excludeTaxPayer": true }
+  },
+  {
+    "id": "pm-sym",
+    "name": "PM Shram Yogi Maan-dhan (Worker Pension)",
+    "ministry": "Ministry of Labour & Employment",
+    "level": "central",
+    "category": "pension",
+    "benefits": "Pension of ₹3,000 per month after age 60. The government adds the same amount as you contribute each month.",
+    "description": "Voluntary pension scheme for unorganised workers earning up to ₹15,000 per month.",
+    "documents": ["aadhaar", "bank_passbook", "mobile"],
+    "howToApply": [
+      "Visit a CSC with Aadhaar and bank passbook.",
+      "Register and pay the first contribution in cash.",
+      "Later contributions are auto-debited from your bank account."
+    ],
+    "checkAlso": ["Monthly income must be ₹15,000 or less.", "You should not be in EPFO, ESIC or NPS."],
+    "officialLink": "https://maandhan.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "minAge": 18, "maxAge": 40, "maxIncome": 180000, "occupations": ["labourer", "street_vendor", "farmer", "artisan", "homemaker"], "excludeTaxPayer": true }
+  },
+  {
+    "id": "ignoaps",
+    "name": "Indira Gandhi National Old Age Pension Scheme",
+    "ministry": "Ministry of Rural Development (NSAP)",
+    "level": "central",
+    "category": "pension",
+    "benefits": "Monthly pension for senior citizens from BPL families. The state government adds its own share on top of the central amount.",
+    "description": "Old age pension for people aged 60 and above from below-poverty-line families.",
+    "documents": ["aadhaar", "age_proof", "bpl_proof", "bank_passbook", "photo"],
+    "howToApply": [
+      "Apply at the Gram Panchayat, tehsil / Social Welfare office, or online through your state's portal (in Maharashtra: Aaple Sarkar).",
+      "Attach age proof and BPL proof.",
+      "After approval, the pension is paid into the bank account."
+    ],
+    "checkAlso": ["The family must be in the BPL list."],
+    "officialLink": "https://nsap.nic.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "minAge": 60, "rationCards": ["aay", "phh"] }
+  },
+  {
+    "id": "ignwps",
+    "name": "Indira Gandhi National Widow Pension Scheme",
+    "ministry": "Ministry of Rural Development (NSAP)",
+    "level": "central",
+    "category": "women",
+    "benefits": "Monthly pension for widows from BPL families. The state government adds its own share on top of the central amount.",
+    "description": "Pension for widows aged 40 to 79 from below-poverty-line families.",
+    "documents": ["aadhaar", "death_cert_husband", "bpl_proof", "bank_passbook", "age_proof"],
+    "howToApply": [
+      "Apply at the Gram Panchayat, tehsil / Social Welfare office, or online through your state's portal.",
+      "Attach the husband's death certificate and BPL proof.",
+      "After approval, the pension is paid into the bank account."
+    ],
+    "checkAlso": ["The family must be in the BPL list."],
+    "officialLink": "https://nsap.nic.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "genders": ["female"], "maritalStatus": ["widow"], "minAge": 40, "maxAge": 79, "rationCards": ["aay", "phh"] }
+  },
+  {
+    "id": "igndps",
+    "name": "Indira Gandhi National Disability Pension Scheme",
+    "ministry": "Ministry of Rural Development (NSAP)",
+    "level": "central",
+    "category": "disability",
+    "benefits": "Monthly pension for persons with severe disability from BPL families. The state government adds its own share.",
+    "description": "Pension for people aged 18 to 79 with 80% or more disability, from below-poverty-line families.",
+    "documents": ["aadhaar", "disability_cert", "bpl_proof", "bank_passbook"],
+    "howToApply": [
+      "Apply at the Gram Panchayat, tehsil / Social Welfare office, or online through your state's portal.",
+      "Attach the disability certificate (UDID) and BPL proof.",
+      "After approval, the pension is paid into the bank account."
+    ],
+    "checkAlso": ["Disability must be 80% or more, as per the certificate."],
+    "officialLink": "https://nsap.nic.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "minAge": 18, "maxAge": 79, "disability": true, "minDisabilityPercent": 80, "rationCards": ["aay", "phh"] }
+  },
+  {
+    "id": "pmmvy",
+    "name": "Pradhan Mantri Matru Vandana Yojana",
+    "ministry": "Ministry of Women & Child Development",
+    "level": "central",
+    "category": "women",
+    "benefits": "Cash help of ₹5,000 for the first child (paid in instalments) for better rest and nutrition. Extra help for a second child if it is a girl.",
+    "description": "Maternity benefit for pregnant women and new mothers.",
+    "documents": ["aadhaar", "mcp_card", "bank_passbook", "mobile"],
+    "howToApply": [
+      "Register the pregnancy at the Anganwadi centre or health centre.",
+      "Fill the PMMVY form there or on the PMMVY website.",
+      "Money is sent to the bank account after each health check-up stage."
+    ],
+    "checkAlso": ["Women in regular government / PSU jobs are not eligible."],
+    "officialLink": "https://pmmvy.wcd.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "genders": ["female"], "special": ["pregnant"], "excludeGovtEmployee": true }
+  },
+  {
+    "id": "post-matric-sc-mh",
+    "name": "Post-Matric Scholarship for SC Students (Maharashtra – MahaDBT)",
+    "ministry": "Social Justice & Special Assistance Department, Government of Maharashtra",
+    "level": "state",
+    "category": "education",
+    "benefits": "Payment of tuition and compulsory fees plus a maintenance allowance for studies after 10th.",
+    "description": "Scholarship for Scheduled Caste students studying in 11th, 12th, diploma, graduation or post-graduation.",
+    "documents": ["aadhaar", "caste_cert", "income_cert", "marksheet", "admission_proof", "fee_receipt", "bank_passbook", "domicile"],
+    "howToApply": [
+      "Register on the MahaDBT portal.",
+      "Choose the scholarship and fill in your course and college details.",
+      "Upload documents and submit before the last date. Your college verifies it."
+    ],
+    "checkAlso": ["Family income must be ₹2.5 lakh per year or less.", "The last date is announced every academic year on MahaDBT."],
+    "officialLink": "https://mahadbt.maharashtra.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "states": ["Maharashtra"], "categories": ["sc"], "studentLevels": ["11-12", "diploma", "ug", "pg"], "maxIncome": 250000 }
+  },
+  {
+    "id": "ladki-bahin-mh",
+    "name": "Mukhyamantri Majhi Ladki Bahin Yojana (Maharashtra)",
+    "ministry": "Women & Child Development Department, Government of Maharashtra",
+    "level": "state",
+    "category": "women",
+    "benefits": "₹1,500 per month directly into the woman's bank account.",
+    "description": "Monthly financial help for women in Maharashtra aged 21 to 65 from families earning up to ₹2.5 lakh a year.",
+    "documents": ["aadhaar", "domicile", "income_cert", "bank_passbook", "ration_card", "photo"],
+    "howToApply": [
+      "Apply on the Ladki Bahin portal or the app, or at the Anganwadi / Gram Panchayat / ward office.",
+      "Fill in the form and upload documents.",
+      "Money comes to your Aadhaar-linked bank account after approval."
+    ],
+    "checkAlso": ["Families with a four-wheeler (except tractor) are not eligible.", "Women already getting ₹1,500 or more from another government scheme may not be eligible."],
+    "officialLink": "https://ladakibahin.maharashtra.gov.in",
+    "deadline": null,
+    "isActive": true,
+    "lastVerified": "2026-12-10",
+    "rules": { "states": ["Maharashtra"], "genders": ["female"], "minAge": 21, "maxAge": 65, "maxIncome": 250000, "excludeTaxPayer": true, "excludeGovtEmployee": true }
+  }
+]

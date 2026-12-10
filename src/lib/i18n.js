@@ -1,0 +1,625 @@
+// Interface text in 3 languages. Scheme text from the database is translated
+// separately by the Bhashini API (see /api/translate).
+// To add a language: copy the "en" block, translate the values, add it to LANGS.
+
+export const LANGS = [
+  { code: "en", label: "EN", name: "English", speech: "en-IN" },
+  { code: "hi", label: "हिं", name: "हिन्दी", speech: "hi-IN" },
+  { code: "mr", label: "मरा", name: "मराठी", speech: "mr-IN" },
+];
+
+const en = {
+  "app.name": "Gov Scheme Finder",
+  "app.tagline": "Find government schemes you can apply for",
+
+  "nav.dashboard": "Dashboard", "nav.eligibility": "Check Eligibility", "nav.schemes": "All Schemes",
+  "nav.profile": "My Profile", "nav.family": "Family Members", "nav.saved": "Saved Schemes",
+  "nav.applications": "My Applications", "nav.documents": "Document Checklist", "nav.help": "Help Centres",
+  "nav.chat": "Scheme Mitra (AI)", "nav.admin": "Admin", "nav.logout": "Log out", "nav.menu": "Menu",
+
+  "c.save": "Save", "c.cancel": "Cancel", "c.edit": "Edit", "c.delete": "Delete", "c.back": "Back",
+  "c.next": "Next", "c.finish": "Finish", "c.loading": "Loading…", "c.search": "Search", "c.yes": "Yes",
+  "c.no": "No", "c.all": "All", "c.close": "Close", "c.add": "Add", "c.optional": "optional",
+  "c.viewDetails": "View details", "c.shareWhatsapp": "Share on WhatsApp", "c.listen": "Listen",
+  "c.stop": "Stop", "c.officialSite": "Apply on official website", "c.saved": "Saved", "c.saveScheme": "Save",
+  "c.select": "Select…", "c.notSure": "Not sure",
+
+  "top.search": "Search schemes, e.g. scholarship, farmer, pension",
+  "top.voice": "Search by voice", "top.notifications": "Notifications", "top.simple": "Simple mode (big text)",
+  "top.install": "Install app", "top.works": "Works on PC, Mac, Android and iPhone", "top.language": "Language",
+  "install.ios": "On iPhone: tap the Share button in Safari, then 'Add to Home Screen'.",
+  "install.other": "Open your browser menu and choose 'Install app' or 'Add to Home screen'.",
+  "voice.notSupported": "Voice input is not supported in this browser. Try Chrome.",
+  "voice.listening": "Listening… speak now",
+
+  "land.title": "Find every government scheme your family can get",
+  "land.sub": "Answer a few simple questions. We show the schemes you qualify for, the documents you need and how to apply — in English, Hindi or Marathi.",
+  "land.start": "Check my schemes", "land.login": "Log in",
+  "land.how": "How it works", "land.how1": "Fill a 2-minute form about you and your family",
+  "land.how2": "See schemes you qualify for, with the reason why",
+  "land.how3": "Get your document checklist and apply on the official website",
+  "land.f1": "Free and simple", "land.f1d": "No agent, no fees. Everything in your language.",
+  "land.f2": "Whole family", "land.f2d": "Check schemes for parents, children and grandparents.",
+  "land.f3": "Safe", "land.f3d": "We never ask for Aadhaar, bank or PAN numbers.",
+
+  "login.title": "Log in", "login.phone": "Mobile number", "login.sendOtp": "Send OTP",
+  "login.otp": "Enter the 6-digit OTP", "login.verify": "Verify and continue", "login.google": "Continue with Google",
+  "login.or": "or", "login.sent": "OTP sent to {phone}", "login.change": "Change number",
+  "login.error": "Something went wrong. Please try again.", "login.notConfigured": "Firebase is not set up yet. Add your keys in .env.local.",
+
+  "step.basic": "Basic details", "step.social": "Social details", "step.money": "Money and family",
+  "step.work": "Work or study", "step.special": "Special situations",
+  "form.progress": "Step {n} of {total}", "form.privacy": "We never ask for Aadhaar, bank account or PAN numbers.",
+  "form.saved": "Profile saved", "form.title": "Your profile", "form.memberTitle": "Family member details",
+  "form.specialHint": "Tick all that apply. Skip if none.",
+
+  "f.name": "Full name", "f.age": "Age", "f.gender": "Gender", "f.state": "State", "f.district": "District",
+  "f.area": "Area", "f.language": "Language", "f.category": "Category", "f.minority": "Do you belong to a minority community?",
+  "f.maritalStatus": "Marital status", "f.disability": "Any disability?", "f.disabilityPercent": "Disability percentage",
+  "f.incomeRange": "Annual family income", "f.incomeExact": "exact family income", "f.rationCard": "Ration card type",
+  "f.ownsPuccaHouse": "Does your family own a pucca house?", "f.familySize": "Number of family members",
+  "f.daughterUnder10": "Is there a daughter under 10 in the family?",
+  "f.taxPayerInFamily": "Does anyone in the family pay income tax?",
+  "f.govtEmployeeInFamily": "Does anyone in the family have a government job?",
+  "f.occupation": "What do you do?", "f.studentLevel": "What are you studying?", "f.marksPercent": "Last exam marks (%)",
+  "f.ownsLand": "Do you own farm land?", "f.landAcres": "Land size (acres)",
+  "f.eShram": "Registered on e-Shram or the workers' board?", "f.wantsLoan": "Do you need a loan?",
+  "f.educationLevel": "Highest education", "f.special": "Special situations", "f.relation": "Relation",
+
+  "gender.male": "Male", "gender.female": "Female", "gender.transgender": "Transgender",
+  "area.rural": "Rural (village)", "area.urban": "Urban (city/town)",
+  "cat.general": "General", "cat.obc": "OBC", "cat.sc": "SC", "cat.st": "ST", "cat.ews": "EWS",
+  "marital.single": "Single", "marital.married": "Married", "marital.widow": "Widow / Widower", "marital.divorced": "Divorced / Separated",
+  "ration.aay": "Antyodaya (AAY)", "ration.phh": "Priority / BPL (PHH)", "ration.normal": "Normal (APL)", "ration.none": "No ration card",
+  "income.lt1": "Below ₹1 lakh", "income.1to2.5": "₹1 – 2.5 lakh", "income.2.5to5": "₹2.5 – 5 lakh",
+  "income.5to8": "₹5 – 8 lakh", "income.gt8": "Above ₹8 lakh",
+  "occ.student": "Student", "occ.farmer": "Farmer", "occ.labourer": "Labourer / construction worker",
+  "occ.street_vendor": "Street vendor", "occ.artisan": "Artisan / craftsperson", "occ.business": "Business / self-employed",
+  "occ.unemployed": "Looking for work", "occ.homemaker": "Homemaker", "occ.salaried": "Salaried job", "occ.retired": "Retired",
+  "slevel.school": "School (up to 10th)", "slevel.11-12": "11th – 12th", "slevel.diploma": "Diploma / ITI",
+  "slevel.ug": "Graduation (degree)", "slevel.pg": "Post-graduation",
+  "edu.none": "No schooling", "edu.below10": "Below 10th", "edu.10th": "10th pass", "edu.12th": "12th pass",
+  "edu.diploma": "Diploma / ITI", "edu.graduate": "Graduate", "edu.postgraduate": "Post-graduate",
+  "special.pregnant": "Pregnant or new mother", "special.senior_alone": "Senior citizen living alone",
+  "special.ex_serviceman": "Ex-serviceman or soldier's family", "special.orphan": "Orphan",
+  "special.single_parent": "Single parent", "special.disaster": "Affected by flood, drought or disaster",
+
+  "scat.education": "Education", "scat.farmers": "Farmers", "scat.women": "Women", "scat.health": "Health",
+  "scat.housing": "Housing", "scat.business": "Business", "scat.pension": "Pension", "scat.disability": "Disability",
+  "scat.workers": "Workers", "scat.insurance": "Insurance", "scat.children": "Children",
+
+  "rel.self": "You", "rel.spouse": "Husband / Wife", "rel.son": "Son", "rel.daughter": "Daughter",
+  "rel.father": "Father", "rel.mother": "Mother", "rel.grandparent": "Grandparent", "rel.sibling": "Brother / Sister", "rel.other": "Other",
+
+  "dash.hello": "Namaste, {name}", "dash.summary": "You and your family qualify for {count} schemes.",
+  "dash.profile": "Profile complete", "dash.profileHint": "Fill in more details to find more schemes.",
+  "dash.checkAgain": "Check Eligibility Again", "dash.editProfile": "Edit Profile",
+  "dash.stEligible": "Schemes you qualify for", "dash.stEligibleSub": "For {n} family members",
+  "dash.stSaved": "Saved schemes", "dash.stSavedSub": "Bookmarked to apply later",
+  "dash.stApps": "My applications", "dash.stAppsSub": "{n} approved",
+  "dash.stDeadlines": "Deadlines in 30 days", "dash.stDeadlinesSub": "For your schemes",
+  "dash.browse": "Browse by category:", "dash.recommended": "Recommended for you", "dash.seeAll": "See all schemes",
+  "dash.noRecommended": "No exact matches yet. Complete your profile to see more.",
+  "dash.deadlines": "Upcoming deadlines", "dash.noDeadlines": "No deadlines in the next 30 days.",
+  "dash.daysLeft": "{n} days left", "dash.today": "Last day today",
+  "dash.remindersOn": "Reminders are on. You'll see an alert when a last date is 7 days away.",
+  "dash.remindersEnable": "Turn on reminders",
+  "dash.docs": "Document checklist", "dash.docsReady": "{a} of {b} ready",
+  "dash.family": "My family", "dash.addMember": "+ Add member", "dash.schemesCount": "{n} schemes",
+  "dash.helpCentre": "Nearest help centre", "dash.findCentre": "Find a help centre near me",
+  "dash.chatCta": "Ask Scheme Mitra", "dash.chatSub": "Ask any question in your language.",
+
+  "s.eligible": "Eligible", "s.maybe": "Check details", "s.not": "Not eligible",
+  "s.why": "Why you qualify:", "s.whyMember": "Why {name} qualifies:", "s.missing": "Add these details to confirm:",
+  "s.alsoCheck": "Also check before applying:", "s.benefits": "Benefits", "s.about": "About this scheme",
+  "s.documents": "Documents needed", "s.howToApply": "How to apply", "s.deadline": "Last date: {date}",
+  "s.openAllYear": "Check last date on official website", "s.central": "Central scheme", "s.stateScheme": "State scheme",
+  "s.for": "For {name}", "s.lastVerified": "Information last checked: {date}",
+  "s.disclaimer": "Final eligibility is decided by the government department. Always apply on the official website.",
+  "s.translated": "Translated automatically. If anything is unclear, check the official website.",
+  "s.iApplied": "I have applied", "s.notFound": "Scheme not found.", "s.ministry": "Department",
+  "s.notNotEligible": "Not eligible because some rules don't match your profile.",
+
+  "list.title": "All Schemes", "list.onlyEligible": "Show only schemes I qualify for",
+  "list.showing": "{n} schemes", "list.empty": "No schemes match. Try another search or category.",
+  "list.checkFor": "Check for",
+
+  "fam.title": "Family Members", "fam.sub": "Add your family to check schemes for everyone in one place.",
+  "fam.empty": "No family members added yet.", "fam.deleteConfirm": "Remove this member?",
+
+  "saved.title": "Saved Schemes", "saved.empty": "You haven't saved any schemes yet.",
+
+  "ap.title": "My Applications", "ap.sub": "Keep track of the schemes you applied for.",
+  "ap.scheme": "Scheme", "ap.member": "For", "ap.date": "Applied on", "ap.status": "Status", "ap.notes": "Notes",
+  "ap.add": "Add application", "ap.empty": "No applications yet. When you apply for a scheme, add it here.",
+  "status.applied": "Applied", "status.pending": "Pending", "status.approved": "Approved", "status.rejected": "Rejected",
+
+  "docs.title": "Document Checklist", "docs.sub": "Documents needed for your saved and eligible schemes. Tick what you already have.",
+  "docs.have": "I have this", "docs.howToGet": "How to get it", "docs.where": "Where to get it",
+  "docs.tips": "Tips", "docs.neededFor": "Needed for: {list}", "docs.empty": "Save some schemes to build your checklist.",
+
+  "help.title": "Help Centres", "help.sub": "Common Service Centres (CSC) and government offices that help you apply.",
+  "help.useLocation": "Use my location", "help.searchMaps": "Search 'CSC near me' on Google Maps",
+  "help.directions": "Get directions", "help.none": "No help centres added for your area yet.",
+  "help.km": "{n} km away", "help.locationDenied": "Location permission was denied.",
+
+  "chat.title": "Scheme Mitra", "chat.sub": "Ask in English, Hindi or Marathi. Type or speak.",
+  "chat.placeholder": "Type your question…", "chat.send": "Send",
+  "chat.welcome": "Namaste! I can explain schemes in simple words and tell you which ones fit your family. What would you like to know?",
+  "chat.error": "Sorry, I couldn't answer right now. Please try again.", "chat.thinking": "Thinking…",
+  "chat.ex1": "Which scheme can help my daughter's education?", "chat.ex2": "What documents do I need for PM-KISAN?",
+  "chat.ex3": "Is there a pension for my father?",
+
+  "fraud.title": "Stay safe from fraud",
+  "fraud.text": "No government scheme asks you to pay money on a phone call. Apply only on official .gov.in websites.",
+  "footer.disclaimer": "Final eligibility is decided by the government department. Always apply on the official website.",
+
+  "notif.title": "Notifications", "notif.deadline": "{scheme}: last date in {n} days", "notif.empty": "No new notifications.",
+
+  "r.age": "Your age ({age}) fits the limit", "r.gender": "You are {gender}", "r.state": "You live in {state}",
+  "r.area": "You live in a {area} area", "r.category": "Your category is {category}", "r.minority": "You belong to a minority community",
+  "r.marital": "Your marital status is {status}", "r.disability": "You have a disability",
+  "r.disabilityPercent": "Your disability is {pct}%", "r.income": "Family income is within the limit",
+  "r.ration": "You have a {card} ration card", "r.noPucca": "Your family doesn't own a pucca house",
+  "r.daughter": "You have a daughter under 10", "r.noTax": "No one in your family pays income tax",
+  "r.noGovt": "No one in your family has a government job", "r.occupation": "You are a {occupation}",
+  "r.studentLevel": "You are studying: {level}", "r.land": "You own farm land", "r.special": "{special}",
+
+  "s.whyNot": "Why you are not eligible:", "s.whyNotMember": "Why {name} is not eligible:",
+  "n.minAge": "Minimum age is {min} (age: {age})", "n.maxAge": "Maximum age is {max} (age: {age})",
+  "n.genders": "Only for: {list}", "n.states": "Only for people living in: {list}", "n.areas": "Only for {list} areas",
+  "n.categories": "Only for category: {list}", "n.minority": "Only for minority communities",
+  "n.marital": "Only for: {list}", "n.disability": "Only for persons with disability",
+  "n.disabilityPercent": "Needs at least {min}% disability (yours: {pct}%)",
+  "n.income": "Family income must be ₹{max} per year or less", "n.ration": "Needs ration card: {list}",
+  "n.pucca": "Only for families without a pucca house", "n.daughter": "Only for families with a daughter under 10",
+  "n.tax": "Not for families where someone pays income tax", "n.govt": "Not for families with a government employee",
+  "n.occupation": "Only for: {list}", "n.studentLevel": "Only for students of: {list}", "n.land": "Only for farmers who own land",
+  "n.special": "Only for: {list}", "n.anyOf": "Needs one of these: {list}", "n.inactive": "This scheme is closed now",
+  "c.or": "or",
+
+  "ai.hint": "Not in our list? AI can search official government websites for any scheme.",
+  "ai.button": "Search all government schemes with AI", "ai.searching": "Searching official websites… (10–20 seconds)",
+  "ai.badge": "Found by AI – verify on the official website", "ai.none": "AI could not find a matching scheme.",
+  "ai.unavailable": "AI web search is not available on this API key. It needs billing turned on for the Gemini key (search grounding).",
+  "ai.error": "AI search failed. Please try again.", "ai.sources": "Sources", "ai.addToDb": "Add to database",
+  "ai.added": "Added to database", "ai.more": "Show details", "ai.less": "Hide details", "ai.title": "AI search results",
+
+  "adm.link": "Are you an admin?", "adm.open": "Admin login", "adm.title": "Admin login",
+  "adm.email": "Admin email", "adm.password": "Password", "adm.btn": "Log in as admin",
+  "adm.notAdmin": "This account is not an admin. Ask the project owner to add it.",
+  "adm.wrong": "Wrong email or password.",
+  "dash.newSchemes": "New schemes added", "dash.newBadge": "New", "notif.newScheme": "New scheme for you: {scheme}",
+  "wb.title": "Welcome back, {name}!", "wb.sub": "Your details are saved. What would you like to do?",
+  "wb.continue": "Continue with saved details", "wb.continueSub": "Go to your dashboard. Your schemes are already checked.",
+  "wb.update": "Update my profile", "wb.updateSub": "Changed job, income, address or family? Update to get correct results.",
+  "wb.saved": "Your saved details", "wb.lastUpdated": "Last updated: {date}", "wb.familyCount": "{n} family members added",
+  "wb.match": "{n} schemes match your family", "wb.notYou": "Not you? Log out",
+  "land.statSchemes": "Schemes ready to check", "land.statLang": "Languages", "land.statFree": "Free, no agent",
+  "land.ctaTitle": "Check your family's schemes in 2 minutes", "land.ctaSub": "No Aadhaar, bank or PAN number needed.",
+  "land.badge": "For every Indian family",
+  "login.sideTitle": "One place for all government schemes", "login.side1": "See which schemes your family qualifies for",
+  "login.side2": "Know the documents and steps to apply", "login.side3": "Use it in English, हिन्दी or मराठी",
+};
+
+const hi = {
+  "app.name": "सरकारी योजना खोजक",
+  "app.tagline": "वे सरकारी योजनाएँ खोजें जिनके लिए आप आवेदन कर सकते हैं",
+
+  "nav.dashboard": "डैशबोर्ड", "nav.eligibility": "पात्रता जाँचें", "nav.schemes": "सभी योजनाएँ",
+  "nav.profile": "मेरी प्रोफ़ाइल", "nav.family": "परिवार के सदस्य", "nav.saved": "सहेजी गई योजनाएँ",
+  "nav.applications": "मेरे आवेदन", "nav.documents": "दस्तावेज़ सूची", "nav.help": "सहायता केंद्र",
+  "nav.chat": "योजना मित्र (AI)", "nav.admin": "एडमिन", "nav.logout": "लॉग आउट", "nav.menu": "मेनू",
+
+  "c.save": "सहेजें", "c.cancel": "रद्द करें", "c.edit": "बदलें", "c.delete": "हटाएँ", "c.back": "पीछे",
+  "c.next": "आगे", "c.finish": "पूरा करें", "c.loading": "लोड हो रहा है…", "c.search": "खोजें", "c.yes": "हाँ",
+  "c.no": "नहीं", "c.all": "सभी", "c.close": "बंद करें", "c.add": "जोड़ें", "c.optional": "वैकल्पिक",
+  "c.viewDetails": "विवरण देखें", "c.shareWhatsapp": "WhatsApp पर भेजें", "c.listen": "सुनें",
+  "c.stop": "रोकें", "c.officialSite": "आधिकारिक वेबसाइट पर आवेदन करें", "c.saved": "सहेजा गया", "c.saveScheme": "सहेजें",
+  "c.select": "चुनें…", "c.notSure": "पता नहीं",
+
+  "top.search": "योजना खोजें, जैसे छात्रवृत्ति, किसान, पेंशन",
+  "top.voice": "बोलकर खोजें", "top.notifications": "सूचनाएँ", "top.simple": "आसान मोड (बड़े अक्षर)",
+  "top.install": "ऐप इंस्टॉल करें", "top.works": "PC, Mac, Android और iPhone पर चलता है", "top.language": "भाषा",
+  "install.ios": "iPhone पर: Safari में Share बटन दबाएँ, फिर 'Add to Home Screen' चुनें।",
+  "install.other": "ब्राउज़र मेनू खोलें और 'Install app' या 'Add to Home screen' चुनें।",
+  "voice.notSupported": "इस ब्राउज़र में बोलकर लिखना नहीं चलता। Chrome इस्तेमाल करें।",
+  "voice.listening": "सुन रहे हैं… अब बोलिए",
+
+  "land.title": "आपके परिवार को मिलने वाली हर सरकारी योजना खोजें",
+  "land.sub": "कुछ आसान सवालों के जवाब दें। हम बताएँगे कि आप किन योजनाओं के पात्र हैं, कौन से दस्तावेज़ चाहिए और आवेदन कैसे करें — हिंदी, मराठी या अंग्रेज़ी में।",
+  "land.start": "मेरी योजनाएँ देखें", "land.login": "लॉग इन",
+  "land.how": "यह कैसे काम करता है", "land.how1": "अपने और परिवार के बारे में 2 मिनट का फ़ॉर्म भरें",
+  "land.how2": "जिन योजनाओं के आप पात्र हैं, उन्हें कारण सहित देखें",
+  "land.how3": "दस्तावेज़ सूची पाएँ और आधिकारिक वेबसाइट पर आवेदन करें",
+  "land.f1": "मुफ़्त और आसान", "land.f1d": "न एजेंट, न फ़ीस। सब कुछ आपकी भाषा में।",
+  "land.f2": "पूरा परिवार", "land.f2d": "माता-पिता, बच्चों और दादा-दादी के लिए योजनाएँ देखें।",
+  "land.f3": "सुरक्षित", "land.f3d": "हम कभी आधार, बैंक या PAN नंबर नहीं माँगते।",
+
+  "login.title": "लॉग इन", "login.phone": "मोबाइल नंबर", "login.sendOtp": "OTP भेजें",
+  "login.otp": "6 अंकों का OTP डालें", "login.verify": "जाँचें और आगे बढ़ें", "login.google": "Google से जारी रखें",
+  "login.or": "या", "login.sent": "{phone} पर OTP भेजा गया", "login.change": "नंबर बदलें",
+  "login.error": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।", "login.notConfigured": "Firebase अभी सेट नहीं है। .env.local में कुंजियाँ डालें।",
+
+  "step.basic": "मूल जानकारी", "step.social": "सामाजिक जानकारी", "step.money": "आय और परिवार",
+  "step.work": "काम या पढ़ाई", "step.special": "विशेष स्थिति",
+  "form.progress": "चरण {n} / {total}", "form.privacy": "हम कभी आधार, बैंक खाता या PAN नंबर नहीं माँगते।",
+  "form.saved": "प्रोफ़ाइल सहेजी गई", "form.title": "आपकी प्रोफ़ाइल", "form.memberTitle": "परिवार के सदस्य की जानकारी",
+  "form.specialHint": "जो लागू हों उन पर टिक करें। कोई नहीं हो तो छोड़ दें।",
+
+  "f.name": "पूरा नाम", "f.age": "उम्र", "f.gender": "लिंग", "f.state": "राज्य", "f.district": "ज़िला",
+  "f.area": "क्षेत्र", "f.language": "भाषा", "f.category": "वर्ग", "f.minority": "क्या आप अल्पसंख्यक समुदाय से हैं?",
+  "f.maritalStatus": "वैवाहिक स्थिति", "f.disability": "कोई दिव्यांगता?", "f.disabilityPercent": "दिव्यांगता प्रतिशत",
+  "f.incomeRange": "परिवार की सालाना आय", "f.incomeExact": "परिवार की सही आय", "f.rationCard": "राशन कार्ड का प्रकार",
+  "f.ownsPuccaHouse": "क्या परिवार के पास पक्का घर है?", "f.familySize": "परिवार के सदस्यों की संख्या",
+  "f.daughterUnder10": "क्या परिवार में 10 साल से कम उम्र की बेटी है?",
+  "f.taxPayerInFamily": "क्या परिवार में कोई आयकर देता है?",
+  "f.govtEmployeeInFamily": "क्या परिवार में किसी की सरकारी नौकरी है?",
+  "f.occupation": "आप क्या करते हैं?", "f.studentLevel": "आप क्या पढ़ रहे हैं?", "f.marksPercent": "पिछली परीक्षा के अंक (%)",
+  "f.ownsLand": "क्या आपके पास खेती की ज़मीन है?", "f.landAcres": "ज़मीन (एकड़)",
+  "f.eShram": "क्या ई-श्रम या मज़दूर बोर्ड में पंजीकरण है?", "f.wantsLoan": "क्या आपको लोन चाहिए?",
+  "f.educationLevel": "सबसे ऊँची पढ़ाई", "f.special": "विशेष स्थिति", "f.relation": "रिश्ता",
+
+  "gender.male": "पुरुष", "gender.female": "महिला", "gender.transgender": "ट्रांसजेंडर",
+  "area.rural": "ग्रामीण (गाँव)", "area.urban": "शहरी (शहर/कस्बा)",
+  "cat.general": "सामान्य", "cat.obc": "OBC", "cat.sc": "SC", "cat.st": "ST", "cat.ews": "EWS",
+  "marital.single": "अविवाहित", "marital.married": "विवाहित", "marital.widow": "विधवा / विधुर", "marital.divorced": "तलाकशुदा / अलग",
+  "ration.aay": "अंत्योदय (AAY)", "ration.phh": "प्राथमिकता / BPL (PHH)", "ration.normal": "सामान्य (APL)", "ration.none": "राशन कार्ड नहीं",
+  "income.lt1": "₹1 लाख से कम", "income.1to2.5": "₹1 – 2.5 लाख", "income.2.5to5": "₹2.5 – 5 लाख",
+  "income.5to8": "₹5 – 8 लाख", "income.gt8": "₹8 लाख से ज़्यादा",
+  "occ.student": "छात्र", "occ.farmer": "किसान", "occ.labourer": "मज़दूर / निर्माण श्रमिक",
+  "occ.street_vendor": "फेरीवाला / ठेलेवाला", "occ.artisan": "कारीगर / शिल्पकार", "occ.business": "व्यापार / स्वरोज़गार",
+  "occ.unemployed": "काम की तलाश में", "occ.homemaker": "गृहिणी", "occ.salaried": "नौकरीपेशा", "occ.retired": "सेवानिवृत्त",
+  "slevel.school": "स्कूल (10वीं तक)", "slevel.11-12": "11वीं – 12वीं", "slevel.diploma": "डिप्लोमा / ITI",
+  "slevel.ug": "स्नातक (डिग्री)", "slevel.pg": "स्नातकोत्तर",
+  "edu.none": "पढ़ाई नहीं", "edu.below10": "10वीं से कम", "edu.10th": "10वीं पास", "edu.12th": "12वीं पास",
+  "edu.diploma": "डिप्लोमा / ITI", "edu.graduate": "स्नातक", "edu.postgraduate": "स्नातकोत्तर",
+  "special.pregnant": "गर्भवती या नई माँ", "special.senior_alone": "अकेले रहने वाले वरिष्ठ नागरिक",
+  "special.ex_serviceman": "पूर्व सैनिक या सैनिक परिवार", "special.orphan": "अनाथ",
+  "special.single_parent": "अकेले अभिभावक", "special.disaster": "बाढ़, सूखा या आपदा से प्रभावित",
+
+  "scat.education": "शिक्षा", "scat.farmers": "किसान", "scat.women": "महिला", "scat.health": "स्वास्थ्य",
+  "scat.housing": "आवास", "scat.business": "व्यापार", "scat.pension": "पेंशन", "scat.disability": "दिव्यांग",
+  "scat.workers": "श्रमिक", "scat.insurance": "बीमा", "scat.children": "बच्चे",
+
+  "rel.self": "आप", "rel.spouse": "पति / पत्नी", "rel.son": "बेटा", "rel.daughter": "बेटी",
+  "rel.father": "पिता", "rel.mother": "माता", "rel.grandparent": "दादा / दादी", "rel.sibling": "भाई / बहन", "rel.other": "अन्य",
+
+  "dash.hello": "नमस्ते, {name}", "dash.summary": "आप और आपका परिवार {count} योजनाओं के पात्र हैं।",
+  "dash.profile": "प्रोफ़ाइल पूरी", "dash.profileHint": "और योजनाएँ देखने के लिए बाकी जानकारी भरें।",
+  "dash.checkAgain": "फिर से पात्रता जाँचें", "dash.editProfile": "प्रोफ़ाइल बदलें",
+  "dash.stEligible": "आपके लिए योजनाएँ", "dash.stEligibleSub": "{n} परिवार सदस्यों के लिए",
+  "dash.stSaved": "सहेजी गई योजनाएँ", "dash.stSavedSub": "बाद में आवेदन के लिए",
+  "dash.stApps": "मेरे आवेदन", "dash.stAppsSub": "{n} स्वीकृत",
+  "dash.stDeadlines": "30 दिन में अंतिम तिथि", "dash.stDeadlinesSub": "आपकी योजनाओं की",
+  "dash.browse": "श्रेणी से देखें:", "dash.recommended": "आपके लिए सुझाव", "dash.seeAll": "सभी योजनाएँ देखें",
+  "dash.noRecommended": "अभी कोई पक्का मिलान नहीं। और योजनाएँ देखने के लिए प्रोफ़ाइल पूरी करें।",
+  "dash.deadlines": "आने वाली अंतिम तिथियाँ", "dash.noDeadlines": "अगले 30 दिन में कोई अंतिम तिथि नहीं।",
+  "dash.daysLeft": "{n} दिन बाकी", "dash.today": "आज आखिरी दिन",
+  "dash.remindersOn": "रिमाइंडर चालू है। अंतिम तिथि से 7 दिन पहले सूचना मिलेगी।",
+  "dash.remindersEnable": "रिमाइंडर चालू करें",
+  "dash.docs": "दस्तावेज़ सूची", "dash.docsReady": "{b} में से {a} तैयार",
+  "dash.family": "मेरा परिवार", "dash.addMember": "+ सदस्य जोड़ें", "dash.schemesCount": "{n} योजनाएँ",
+  "dash.helpCentre": "नज़दीकी सहायता केंद्र", "dash.findCentre": "पास का सहायता केंद्र खोजें",
+  "dash.chatCta": "योजना मित्र से पूछें", "dash.chatSub": "अपनी भाषा में कोई भी सवाल पूछें।",
+
+  "s.eligible": "पात्र", "s.maybe": "जानकारी जाँचें", "s.not": "पात्र नहीं",
+  "s.why": "आप पात्र क्यों हैं:", "s.whyMember": "{name} पात्र क्यों हैं:", "s.missing": "पक्का करने के लिए यह जानकारी जोड़ें:",
+  "s.alsoCheck": "आवेदन से पहले यह भी देखें:", "s.benefits": "लाभ", "s.about": "योजना के बारे में",
+  "s.documents": "ज़रूरी दस्तावेज़", "s.howToApply": "आवेदन कैसे करें", "s.deadline": "अंतिम तिथि: {date}",
+  "s.openAllYear": "अंतिम तिथि आधिकारिक वेबसाइट पर देखें", "s.central": "केंद्र सरकार की योजना", "s.stateScheme": "राज्य सरकार की योजना",
+  "s.for": "{name} के लिए", "s.lastVerified": "जानकारी आखिरी बार जाँची गई: {date}",
+  "s.disclaimer": "अंतिम पात्रता सरकारी विभाग तय करता है। हमेशा आधिकारिक वेबसाइट पर ही आवेदन करें।",
+  "s.translated": "अपने आप अनुवाद किया गया। कुछ साफ़ न हो तो आधिकारिक वेबसाइट देखें।",
+  "s.iApplied": "मैंने आवेदन किया", "s.notFound": "योजना नहीं मिली।", "s.ministry": "विभाग",
+  "s.notNotEligible": "आप पात्र नहीं हैं क्योंकि कुछ नियम आपकी प्रोफ़ाइल से मेल नहीं खाते।",
+
+  "list.title": "सभी योजनाएँ", "list.onlyEligible": "सिर्फ़ मेरी पात्र योजनाएँ दिखाएँ",
+  "list.showing": "{n} योजनाएँ", "list.empty": "कोई योजना नहीं मिली। दूसरी खोज या श्रेणी आज़माएँ।",
+  "list.checkFor": "किसके लिए देखें",
+
+  "fam.title": "परिवार के सदस्य", "fam.sub": "पूरे परिवार की योजनाएँ एक जगह देखने के लिए सदस्य जोड़ें।",
+  "fam.empty": "अभी कोई सदस्य नहीं जोड़ा गया।", "fam.deleteConfirm": "इस सदस्य को हटाएँ?",
+
+  "saved.title": "सहेजी गई योजनाएँ", "saved.empty": "आपने अभी कोई योजना नहीं सहेजी।",
+
+  "ap.title": "मेरे आवेदन", "ap.sub": "जिन योजनाओं में आवेदन किया, उनका हाल यहाँ देखें।",
+  "ap.scheme": "योजना", "ap.member": "किसके लिए", "ap.date": "आवेदन तिथि", "ap.status": "स्थिति", "ap.notes": "नोट",
+  "ap.add": "आवेदन जोड़ें", "ap.empty": "अभी कोई आवेदन नहीं। आवेदन करने के बाद यहाँ जोड़ें।",
+  "status.applied": "आवेदन किया", "status.pending": "लंबित", "status.approved": "स्वीकृत", "status.rejected": "अस्वीकृत",
+
+  "docs.title": "दस्तावेज़ सूची", "docs.sub": "आपकी सहेजी और पात्र योजनाओं के लिए ज़रूरी दस्तावेज़। जो आपके पास हैं उन पर टिक करें।",
+  "docs.have": "मेरे पास है", "docs.howToGet": "कैसे बनवाएँ", "docs.where": "कहाँ मिलेगा",
+  "docs.tips": "सुझाव", "docs.neededFor": "इनके लिए ज़रूरी: {list}", "docs.empty": "सूची बनाने के लिए कुछ योजनाएँ सहेजें।",
+
+  "help.title": "सहायता केंद्र", "help.sub": "जन सेवा केंद्र (CSC) और सरकारी दफ़्तर जो आवेदन में मदद करते हैं।",
+  "help.useLocation": "मेरी लोकेशन इस्तेमाल करें", "help.searchMaps": "Google Maps पर 'CSC near me' खोजें",
+  "help.directions": "रास्ता देखें", "help.none": "आपके क्षेत्र के लिए अभी कोई केंद्र नहीं जोड़ा गया।",
+  "help.km": "{n} किमी दूर", "help.locationDenied": "लोकेशन की अनुमति नहीं मिली।",
+
+  "chat.title": "योजना मित्र", "chat.sub": "हिंदी, मराठी या अंग्रेज़ी में पूछें। लिखें या बोलें।",
+  "chat.placeholder": "अपना सवाल लिखें…", "chat.send": "भेजें",
+  "chat.welcome": "नमस्ते! मैं योजनाओं को आसान भाषा में समझा सकता हूँ और बता सकता हूँ कि कौन सी योजनाएँ आपके परिवार के लिए हैं। आप क्या जानना चाहते हैं?",
+  "chat.error": "माफ़ कीजिए, अभी जवाब नहीं दे पाया। फिर से कोशिश करें।", "chat.thinking": "सोच रहा हूँ…",
+  "chat.ex1": "मेरी बेटी की पढ़ाई के लिए कौन सी योजना है?", "chat.ex2": "PM-KISAN के लिए कौन से दस्तावेज़ चाहिए?",
+  "chat.ex3": "क्या मेरे पिता के लिए पेंशन योजना है?",
+
+  "fraud.title": "धोखाधड़ी से बचें",
+  "fraud.text": "कोई भी सरकारी योजना फ़ोन कॉल पर पैसे नहीं माँगती। सिर्फ़ आधिकारिक .gov.in वेबसाइट पर आवेदन करें।",
+  "footer.disclaimer": "अंतिम पात्रता सरकारी विभाग तय करता है। हमेशा आधिकारिक वेबसाइट पर ही आवेदन करें।",
+
+  "notif.title": "सूचनाएँ", "notif.deadline": "{scheme}: अंतिम तिथि {n} दिन में", "notif.empty": "कोई नई सूचना नहीं।",
+
+  "r.age": "आपकी उम्र ({age}) सीमा में है", "r.gender": "आप {gender} हैं", "r.state": "आप {state} में रहते हैं",
+  "r.area": "आप {area} क्षेत्र में रहते हैं", "r.category": "आपका वर्ग {category} है", "r.minority": "आप अल्पसंख्यक समुदाय से हैं",
+  "r.marital": "आपकी वैवाहिक स्थिति: {status}", "r.disability": "आप दिव्यांग हैं",
+  "r.disabilityPercent": "आपकी दिव्यांगता {pct}% है", "r.income": "परिवार की आय सीमा के अंदर है",
+  "r.ration": "आपके पास {card} राशन कार्ड है", "r.noPucca": "परिवार के पास पक्का घर नहीं है",
+  "r.daughter": "आपकी 10 साल से कम उम्र की बेटी है", "r.noTax": "परिवार में कोई आयकर नहीं देता",
+  "r.noGovt": "परिवार में किसी की सरकारी नौकरी नहीं है", "r.occupation": "आप {occupation} हैं",
+  "r.studentLevel": "आप पढ़ रहे हैं: {level}", "r.land": "आपके पास खेती की ज़मीन है", "r.special": "{special}",
+
+  "s.whyNot": "आप पात्र क्यों नहीं हैं:", "s.whyNotMember": "{name} पात्र क्यों नहीं हैं:",
+  "n.minAge": "न्यूनतम उम्र {min} साल है (उम्र: {age})", "n.maxAge": "अधिकतम उम्र {max} साल है (उम्र: {age})",
+  "n.genders": "सिर्फ़ इनके लिए: {list}", "n.states": "सिर्फ़ इन राज्यों के निवासियों के लिए: {list}", "n.areas": "सिर्फ़ {list} क्षेत्र के लिए",
+  "n.categories": "सिर्फ़ इस वर्ग के लिए: {list}", "n.minority": "सिर्फ़ अल्पसंख्यक समुदाय के लिए",
+  "n.marital": "सिर्फ़ इनके लिए: {list}", "n.disability": "सिर्फ़ दिव्यांग व्यक्तियों के लिए",
+  "n.disabilityPercent": "कम से कम {min}% दिव्यांगता चाहिए (आपकी: {pct}%)",
+  "n.income": "परिवार की आय ₹{max} सालाना या उससे कम होनी चाहिए", "n.ration": "यह राशन कार्ड चाहिए: {list}",
+  "n.pucca": "सिर्फ़ उन परिवारों के लिए जिनके पास पक्का घर नहीं है", "n.daughter": "सिर्फ़ 10 साल से कम उम्र की बेटी वाले परिवारों के लिए",
+  "n.tax": "आयकर देने वाले परिवारों के लिए नहीं", "n.govt": "सरकारी कर्मचारी वाले परिवारों के लिए नहीं",
+  "n.occupation": "सिर्फ़ इनके लिए: {list}", "n.studentLevel": "सिर्फ़ इन छात्रों के लिए: {list}", "n.land": "सिर्फ़ ज़मीन वाले किसानों के लिए",
+  "n.special": "सिर्फ़ इनके लिए: {list}", "n.anyOf": "इनमें से एक ज़रूरी है: {list}", "n.inactive": "यह योजना अभी बंद है",
+  "c.or": "या",
+
+  "ai.hint": "हमारी सूची में नहीं है? AI सरकारी वेबसाइटों पर कोई भी योजना खोज सकता है।",
+  "ai.button": "AI से सभी सरकारी योजनाएँ खोजें", "ai.searching": "आधिकारिक वेबसाइटों पर खोज रहे हैं… (10–20 सेकंड)",
+  "ai.badge": "AI द्वारा खोजी गई – आधिकारिक वेबसाइट पर जाँचें", "ai.none": "AI को मिलती-जुलती योजना नहीं मिली।",
+  "ai.unavailable": "इस API key पर AI वेब सर्च उपलब्ध नहीं है। इसके लिए Gemini key पर billing चालू करनी होगी।",
+  "ai.error": "AI खोज नहीं हो पाई। फिर से कोशिश करें।", "ai.sources": "स्रोत", "ai.addToDb": "डेटाबेस में जोड़ें",
+  "ai.added": "डेटाबेस में जोड़ दी गई", "ai.more": "विवरण देखें", "ai.less": "विवरण छुपाएँ", "ai.title": "AI खोज के नतीजे",
+
+  "adm.link": "क्या आप एडमिन हैं?", "adm.open": "एडमिन लॉग इन", "adm.title": "एडमिन लॉग इन",
+  "adm.email": "एडमिन ईमेल", "adm.password": "पासवर्ड", "adm.btn": "एडमिन के रूप में लॉग इन करें",
+  "adm.notAdmin": "यह अकाउंट एडमिन नहीं है। प्रोजेक्ट के मालिक से इसे जोड़ने को कहें।",
+  "adm.wrong": "ईमेल या पासवर्ड गलत है।",
+  "dash.newSchemes": "नई जोड़ी गई योजनाएँ", "dash.newBadge": "नई", "notif.newScheme": "आपके लिए नई योजना: {scheme}",
+  "wb.title": "फिर से स्वागत है, {name}!", "wb.sub": "आपकी जानकारी सहेजी हुई है। आप क्या करना चाहेंगे?",
+  "wb.continue": "सहेजी जानकारी के साथ आगे बढ़ें", "wb.continueSub": "अपने डैशबोर्ड पर जाएँ। आपकी योजनाएँ पहले से जाँची हुई हैं।",
+  "wb.update": "प्रोफ़ाइल अपडेट करें", "wb.updateSub": "काम, आय, पता या परिवार बदला है? सही नतीजों के लिए अपडेट करें।",
+  "wb.saved": "आपकी सहेजी जानकारी", "wb.lastUpdated": "आखिरी बार अपडेट: {date}", "wb.familyCount": "{n} परिवार सदस्य जोड़े गए",
+  "wb.match": "{n} योजनाएँ आपके परिवार के लिए", "wb.notYou": "आप नहीं हैं? लॉग आउट करें",
+  "land.statSchemes": "जाँचने के लिए योजनाएँ", "land.statLang": "भाषाएँ", "land.statFree": "मुफ़्त, बिना एजेंट",
+  "land.ctaTitle": "2 मिनट में अपने परिवार की योजनाएँ देखें", "land.ctaSub": "आधार, बैंक या PAN नंबर की ज़रूरत नहीं।",
+  "land.badge": "हर भारतीय परिवार के लिए",
+  "login.sideTitle": "सभी सरकारी योजनाएँ एक जगह", "login.side1": "देखें आपका परिवार किन योजनाओं का पात्र है",
+  "login.side2": "ज़रूरी दस्तावेज़ और आवेदन के चरण जानें", "login.side3": "English, हिन्दी या मराठी में इस्तेमाल करें",
+};
+
+const mr = {
+  "app.name": "सरकारी योजना शोधक",
+  "app.tagline": "तुम्ही अर्ज करू शकता अशा सरकारी योजना शोधा",
+
+  "nav.dashboard": "डॅशबोर्ड", "nav.eligibility": "पात्रता तपासा", "nav.schemes": "सर्व योजना",
+  "nav.profile": "माझी प्रोफाइल", "nav.family": "कुटुंबातील सदस्य", "nav.saved": "जतन केलेल्या योजना",
+  "nav.applications": "माझे अर्ज", "nav.documents": "कागदपत्रांची यादी", "nav.help": "मदत केंद्रे",
+  "nav.chat": "योजना मित्र (AI)", "nav.admin": "अॅडमिन", "nav.logout": "लॉग आउट", "nav.menu": "मेनू",
+
+  "c.save": "जतन करा", "c.cancel": "रद्द करा", "c.edit": "बदला", "c.delete": "काढा", "c.back": "मागे",
+  "c.next": "पुढे", "c.finish": "पूर्ण करा", "c.loading": "लोड होत आहे…", "c.search": "शोधा", "c.yes": "हो",
+  "c.no": "नाही", "c.all": "सर्व", "c.close": "बंद करा", "c.add": "जोडा", "c.optional": "ऐच्छिक",
+  "c.viewDetails": "तपशील पहा", "c.shareWhatsapp": "WhatsApp वर पाठवा", "c.listen": "ऐका",
+  "c.stop": "थांबवा", "c.officialSite": "अधिकृत वेबसाइटवर अर्ज करा", "c.saved": "जतन केले", "c.saveScheme": "जतन करा",
+  "c.select": "निवडा…", "c.notSure": "माहित नाही",
+
+  "top.search": "योजना शोधा, उदा. शिष्यवृत्ती, शेतकरी, पेन्शन",
+  "top.voice": "बोलून शोधा", "top.notifications": "सूचना", "top.simple": "सोपा मोड (मोठी अक्षरे)",
+  "top.install": "अॅप इंस्टॉल करा", "top.works": "PC, Mac, Android आणि iPhone वर चालते", "top.language": "भाषा",
+  "install.ios": "iPhone वर: Safari मध्ये Share बटण दाबा, मग 'Add to Home Screen' निवडा.",
+  "install.other": "ब्राउझर मेनू उघडा आणि 'Install app' किंवा 'Add to Home screen' निवडा.",
+  "voice.notSupported": "या ब्राउझरमध्ये बोलून लिहिणे चालत नाही. Chrome वापरा.",
+  "voice.listening": "ऐकत आहे… आता बोला",
+
+  "land.title": "तुमच्या कुटुंबाला मिळणारी प्रत्येक सरकारी योजना शोधा",
+  "land.sub": "काही सोप्या प्रश्नांची उत्तरे द्या. तुम्ही कोणत्या योजनांसाठी पात्र आहात, कोणती कागदपत्रे लागतील आणि अर्ज कसा करायचा हे आम्ही सांगू — मराठी, हिंदी किंवा इंग्रजीत.",
+  "land.start": "माझ्या योजना पहा", "land.login": "लॉग इन",
+  "land.how": "हे कसे काम करते", "land.how1": "तुमच्या व कुटुंबाबद्दल 2 मिनिटांचा फॉर्म भरा",
+  "land.how2": "तुम्ही पात्र असलेल्या योजना कारणासह पहा",
+  "land.how3": "कागदपत्रांची यादी मिळवा आणि अधिकृत वेबसाइटवर अर्ज करा",
+  "land.f1": "मोफत आणि सोपे", "land.f1d": "ना एजंट, ना फी. सर्व काही तुमच्या भाषेत.",
+  "land.f2": "संपूर्ण कुटुंब", "land.f2d": "आई-वडील, मुले आणि आजी-आजोबांसाठी योजना पहा.",
+  "land.f3": "सुरक्षित", "land.f3d": "आम्ही कधीही आधार, बँक किंवा PAN क्रमांक मागत नाही.",
+
+  "login.title": "लॉग इन", "login.phone": "मोबाईल नंबर", "login.sendOtp": "OTP पाठवा",
+  "login.otp": "6 अंकी OTP टाका", "login.verify": "तपासा आणि पुढे जा", "login.google": "Google ने पुढे जा",
+  "login.or": "किंवा", "login.sent": "{phone} वर OTP पाठवला", "login.change": "नंबर बदला",
+  "login.error": "काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.", "login.notConfigured": "Firebase अजून सेट नाही. .env.local मध्ये की टाका.",
+
+  "step.basic": "मूलभूत माहिती", "step.social": "सामाजिक माहिती", "step.money": "उत्पन्न आणि कुटुंब",
+  "step.work": "काम किंवा शिक्षण", "step.special": "विशेष परिस्थिती",
+  "form.progress": "टप्पा {n} / {total}", "form.privacy": "आम्ही कधीही आधार, बँक खाते किंवा PAN क्रमांक मागत नाही.",
+  "form.saved": "प्रोफाइल जतन केली", "form.title": "तुमची प्रोफाइल", "form.memberTitle": "कुटुंबातील सदस्याची माहिती",
+  "form.specialHint": "लागू असेल त्यावर टिक करा. काही नसेल तर सोडून द्या.",
+
+  "f.name": "पूर्ण नाव", "f.age": "वय", "f.gender": "लिंग", "f.state": "राज्य", "f.district": "जिल्हा",
+  "f.area": "भाग", "f.language": "भाषा", "f.category": "प्रवर्ग", "f.minority": "तुम्ही अल्पसंख्याक समाजाचे आहात का?",
+  "f.maritalStatus": "वैवाहिक स्थिती", "f.disability": "काही दिव्यांगत्व आहे का?", "f.disabilityPercent": "दिव्यांगत्व टक्केवारी",
+  "f.incomeRange": "कुटुंबाचे वार्षिक उत्पन्न", "f.incomeExact": "कुटुंबाचे नेमके उत्पन्न", "f.rationCard": "रेशन कार्डचा प्रकार",
+  "f.ownsPuccaHouse": "कुटुंबाकडे पक्के घर आहे का?", "f.familySize": "कुटुंबातील सदस्यांची संख्या",
+  "f.daughterUnder10": "कुटुंबात 10 वर्षांखालील मुलगी आहे का?",
+  "f.taxPayerInFamily": "कुटुंबात कोणी आयकर भरतो का?",
+  "f.govtEmployeeInFamily": "कुटुंबात कोणाला सरकारी नोकरी आहे का?",
+  "f.occupation": "तुम्ही काय करता?", "f.studentLevel": "तुम्ही काय शिकत आहात?", "f.marksPercent": "मागील परीक्षेचे गुण (%)",
+  "f.ownsLand": "तुमच्याकडे शेतजमीन आहे का?", "f.landAcres": "जमीन (एकर)",
+  "f.eShram": "ई-श्रम किंवा कामगार मंडळात नोंदणी आहे का?", "f.wantsLoan": "तुम्हाला कर्ज हवे आहे का?",
+  "f.educationLevel": "सर्वोच्च शिक्षण", "f.special": "विशेष परिस्थिती", "f.relation": "नाते",
+
+  "gender.male": "पुरुष", "gender.female": "स्त्री", "gender.transgender": "तृतीयपंथी",
+  "area.rural": "ग्रामीण (गाव)", "area.urban": "शहरी (शहर/नगर)",
+  "cat.general": "खुला", "cat.obc": "OBC", "cat.sc": "SC", "cat.st": "ST", "cat.ews": "EWS",
+  "marital.single": "अविवाहित", "marital.married": "विवाहित", "marital.widow": "विधवा / विधुर", "marital.divorced": "घटस्फोटित / विभक्त",
+  "ration.aay": "अंत्योदय (AAY)", "ration.phh": "प्राधान्य / BPL (PHH)", "ration.normal": "सामान्य (APL)", "ration.none": "रेशन कार्ड नाही",
+  "income.lt1": "₹1 लाखापेक्षा कमी", "income.1to2.5": "₹1 – 2.5 लाख", "income.2.5to5": "₹2.5 – 5 लाख",
+  "income.5to8": "₹5 – 8 लाख", "income.gt8": "₹8 लाखापेक्षा जास्त",
+  "occ.student": "विद्यार्थी", "occ.farmer": "शेतकरी", "occ.labourer": "मजूर / बांधकाम कामगार",
+  "occ.street_vendor": "फेरीवाला", "occ.artisan": "कारागीर", "occ.business": "व्यवसाय / स्वयंरोजगार",
+  "occ.unemployed": "कामाच्या शोधात", "occ.homemaker": "गृहिणी", "occ.salaried": "नोकरी", "occ.retired": "निवृत्त",
+  "slevel.school": "शाळा (10वी पर्यंत)", "slevel.11-12": "11वी – 12वी", "slevel.diploma": "डिप्लोमा / ITI",
+  "slevel.ug": "पदवी", "slevel.pg": "पदव्युत्तर",
+  "edu.none": "शिक्षण नाही", "edu.below10": "10वी पेक्षा कमी", "edu.10th": "10वी पास", "edu.12th": "12वी पास",
+  "edu.diploma": "डिप्लोमा / ITI", "edu.graduate": "पदवीधर", "edu.postgraduate": "पदव्युत्तर",
+  "special.pregnant": "गर्भवती किंवा नुकतीच आई झालेली", "special.senior_alone": "एकटे राहणारे ज्येष्ठ नागरिक",
+  "special.ex_serviceman": "माजी सैनिक किंवा सैनिक कुटुंब", "special.orphan": "अनाथ",
+  "special.single_parent": "एकल पालक", "special.disaster": "पूर, दुष्काळ किंवा आपत्तीग्रस्त",
+
+  "scat.education": "शिक्षण", "scat.farmers": "शेतकरी", "scat.women": "महिला", "scat.health": "आरोग्य",
+  "scat.housing": "घरकुल", "scat.business": "व्यवसाय", "scat.pension": "पेन्शन", "scat.disability": "दिव्यांग",
+  "scat.workers": "कामगार", "scat.insurance": "विमा", "scat.children": "मुले",
+
+  "rel.self": "तुम्ही", "rel.spouse": "पती / पत्नी", "rel.son": "मुलगा", "rel.daughter": "मुलगी",
+  "rel.father": "वडील", "rel.mother": "आई", "rel.grandparent": "आजोबा / आजी", "rel.sibling": "भाऊ / बहीण", "rel.other": "इतर",
+
+  "dash.hello": "नमस्कार, {name}", "dash.summary": "तुम्ही आणि तुमचे कुटुंब {count} योजनांसाठी पात्र आहात.",
+  "dash.profile": "प्रोफाइल पूर्ण", "dash.profileHint": "आणखी योजना पाहण्यासाठी उरलेली माहिती भरा.",
+  "dash.checkAgain": "पुन्हा पात्रता तपासा", "dash.editProfile": "प्रोफाइल बदला",
+  "dash.stEligible": "तुमच्यासाठी योजना", "dash.stEligibleSub": "{n} कुटुंब सदस्यांसाठी",
+  "dash.stSaved": "जतन केलेल्या योजना", "dash.stSavedSub": "नंतर अर्ज करण्यासाठी",
+  "dash.stApps": "माझे अर्ज", "dash.stAppsSub": "{n} मंजूर",
+  "dash.stDeadlines": "30 दिवसांत शेवटची तारीख", "dash.stDeadlinesSub": "तुमच्या योजनांची",
+  "dash.browse": "प्रकारानुसार पहा:", "dash.recommended": "तुमच्यासाठी सुचवलेल्या", "dash.seeAll": "सर्व योजना पहा",
+  "dash.noRecommended": "अजून नेमकी जुळणी नाही. आणखी योजना पाहण्यासाठी प्रोफाइल पूर्ण करा.",
+  "dash.deadlines": "येणाऱ्या शेवटच्या तारखा", "dash.noDeadlines": "पुढील 30 दिवसांत शेवटची तारीख नाही.",
+  "dash.daysLeft": "{n} दिवस बाकी", "dash.today": "आज शेवटचा दिवस",
+  "dash.remindersOn": "रिमाइंडर चालू आहे. शेवटच्या तारखेच्या 7 दिवस आधी सूचना मिळेल.",
+  "dash.remindersEnable": "रिमाइंडर चालू करा",
+  "dash.docs": "कागदपत्रांची यादी", "dash.docsReady": "{b} पैकी {a} तयार",
+  "dash.family": "माझे कुटुंब", "dash.addMember": "+ सदस्य जोडा", "dash.schemesCount": "{n} योजना",
+  "dash.helpCentre": "जवळचे मदत केंद्र", "dash.findCentre": "जवळचे मदत केंद्र शोधा",
+  "dash.chatCta": "योजना मित्रला विचारा", "dash.chatSub": "तुमच्या भाषेत कोणताही प्रश्न विचारा.",
+
+  "s.eligible": "पात्र", "s.maybe": "माहिती तपासा", "s.not": "पात्र नाही",
+  "s.why": "तुम्ही पात्र का आहात:", "s.whyMember": "{name} पात्र का आहेत:", "s.missing": "खात्रीसाठी ही माहिती जोडा:",
+  "s.alsoCheck": "अर्ज करण्यापूर्वी हेही तपासा:", "s.benefits": "लाभ", "s.about": "योजनेबद्दल",
+  "s.documents": "लागणारी कागदपत्रे", "s.howToApply": "अर्ज कसा करावा", "s.deadline": "शेवटची तारीख: {date}",
+  "s.openAllYear": "शेवटची तारीख अधिकृत वेबसाइटवर पहा", "s.central": "केंद्र सरकारची योजना", "s.stateScheme": "राज्य सरकारची योजना",
+  "s.for": "{name} साठी", "s.lastVerified": "माहिती शेवटची तपासली: {date}",
+  "s.disclaimer": "अंतिम पात्रता सरकारी विभाग ठरवतो. नेहमी अधिकृत वेबसाइटवरच अर्ज करा.",
+  "s.translated": "आपोआप भाषांतर केले आहे. काही स्पष्ट नसेल तर अधिकृत वेबसाइट पहा.",
+  "s.iApplied": "मी अर्ज केला", "s.notFound": "योजना सापडली नाही.", "s.ministry": "विभाग",
+  "s.notNotEligible": "काही नियम तुमच्या प्रोफाइलशी जुळत नसल्यामुळे तुम्ही पात्र नाही.",
+
+  "list.title": "सर्व योजना", "list.onlyEligible": "फक्त मी पात्र असलेल्या योजना दाखवा",
+  "list.showing": "{n} योजना", "list.empty": "कोणतीही योजना सापडली नाही. दुसरा शोध किंवा प्रकार वापरा.",
+  "list.checkFor": "कोणासाठी पहायचे",
+
+  "fam.title": "कुटुंबातील सदस्य", "fam.sub": "संपूर्ण कुटुंबाच्या योजना एकाच ठिकाणी पाहण्यासाठी सदस्य जोडा.",
+  "fam.empty": "अजून कोणताही सदस्य जोडलेला नाही.", "fam.deleteConfirm": "हा सदस्य काढायचा?",
+
+  "saved.title": "जतन केलेल्या योजना", "saved.empty": "तुम्ही अजून कोणतीही योजना जतन केलेली नाही.",
+
+  "ap.title": "माझे अर्ज", "ap.sub": "तुम्ही अर्ज केलेल्या योजनांची स्थिती इथे पहा.",
+  "ap.scheme": "योजना", "ap.member": "कोणासाठी", "ap.date": "अर्जाची तारीख", "ap.status": "स्थिती", "ap.notes": "टीप",
+  "ap.add": "अर्ज जोडा", "ap.empty": "अजून कोणताही अर्ज नाही. अर्ज केल्यावर इथे जोडा.",
+  "status.applied": "अर्ज केला", "status.pending": "प्रलंबित", "status.approved": "मंजूर", "status.rejected": "नामंजूर",
+
+  "docs.title": "कागदपत्रांची यादी", "docs.sub": "तुमच्या जतन केलेल्या व पात्र योजनांसाठी लागणारी कागदपत्रे. तुमच्याकडे असलेल्यांवर टिक करा.",
+  "docs.have": "माझ्याकडे आहे", "docs.howToGet": "कसे मिळवावे", "docs.where": "कुठे मिळेल",
+  "docs.tips": "सूचना", "docs.neededFor": "यासाठी लागते: {list}", "docs.empty": "यादी तयार करण्यासाठी काही योजना जतन करा.",
+
+  "help.title": "मदत केंद्रे", "help.sub": "आपले सरकार सेवा केंद्र / CSC आणि सरकारी कार्यालये जी अर्ज करण्यास मदत करतात.",
+  "help.useLocation": "माझे लोकेशन वापरा", "help.searchMaps": "Google Maps वर 'CSC near me' शोधा",
+  "help.directions": "रस्ता पहा", "help.none": "तुमच्या भागासाठी अजून मदत केंद्र जोडलेले नाही.",
+  "help.km": "{n} किमी दूर", "help.locationDenied": "लोकेशनची परवानगी मिळाली नाही.",
+
+  "chat.title": "योजना मित्र", "chat.sub": "मराठी, हिंदी किंवा इंग्रजीत विचारा. लिहा किंवा बोला.",
+  "chat.placeholder": "तुमचा प्रश्न लिहा…", "chat.send": "पाठवा",
+  "chat.welcome": "नमस्कार! मी योजना सोप्या भाषेत समजावू शकतो आणि तुमच्या कुटुंबासाठी कोणत्या योजना आहेत ते सांगू शकतो. तुम्हाला काय जाणून घ्यायचे आहे?",
+  "chat.error": "माफ करा, आत्ता उत्तर देता आले नाही. पुन्हा प्रयत्न करा.", "chat.thinking": "विचार करत आहे…",
+  "chat.ex1": "माझ्या मुलीच्या शिक्षणासाठी कोणती योजना आहे?", "chat.ex2": "PM-KISAN साठी कोणती कागदपत्रे लागतात?",
+  "chat.ex3": "माझ्या वडिलांसाठी पेन्शन योजना आहे का?",
+
+  "fraud.title": "फसवणुकीपासून सावध रहा",
+  "fraud.text": "कोणतीही सरकारी योजना फोनवर पैसे मागत नाही. फक्त अधिकृत .gov.in वेबसाइटवर अर्ज करा.",
+  "footer.disclaimer": "अंतिम पात्रता सरकारी विभाग ठरवतो. नेहमी अधिकृत वेबसाइटवरच अर्ज करा.",
+
+  "notif.title": "सूचना", "notif.deadline": "{scheme}: शेवटची तारीख {n} दिवसांत", "notif.empty": "नवीन सूचना नाहीत.",
+
+  "r.age": "तुमचे वय ({age}) मर्यादेत आहे", "r.gender": "तुम्ही {gender} आहात", "r.state": "तुम्ही {state} मध्ये राहता",
+  "r.area": "तुम्ही {area} भागात राहता", "r.category": "तुमचा प्रवर्ग {category} आहे", "r.minority": "तुम्ही अल्पसंख्याक समाजाचे आहात",
+  "r.marital": "तुमची वैवाहिक स्थिती: {status}", "r.disability": "तुम्ही दिव्यांग आहात",
+  "r.disabilityPercent": "तुमचे दिव्यांगत्व {pct}% आहे", "r.income": "कुटुंबाचे उत्पन्न मर्यादेत आहे",
+  "r.ration": "तुमच्याकडे {card} रेशन कार्ड आहे", "r.noPucca": "कुटुंबाकडे पक्के घर नाही",
+  "r.daughter": "तुम्हाला 10 वर्षांखालील मुलगी आहे", "r.noTax": "कुटुंबात कोणी आयकर भरत नाही",
+  "r.noGovt": "कुटुंबात कोणाला सरकारी नोकरी नाही", "r.occupation": "तुम्ही {occupation} आहात",
+  "r.studentLevel": "तुमचे शिक्षण: {level}", "r.land": "तुमच्याकडे शेतजमीन आहे", "r.special": "{special}",
+
+  "s.whyNot": "तुम्ही पात्र का नाही:", "s.whyNotMember": "{name} पात्र का नाहीत:",
+  "n.minAge": "किमान वय {min} वर्षे आहे (वय: {age})", "n.maxAge": "कमाल वय {max} वर्षे आहे (वय: {age})",
+  "n.genders": "फक्त यांच्यासाठी: {list}", "n.states": "फक्त या राज्यातील रहिवाशांसाठी: {list}", "n.areas": "फक्त {list} भागासाठी",
+  "n.categories": "फक्त या प्रवर्गासाठी: {list}", "n.minority": "फक्त अल्पसंख्याक समाजासाठी",
+  "n.marital": "फक्त यांच्यासाठी: {list}", "n.disability": "फक्त दिव्यांग व्यक्तींसाठी",
+  "n.disabilityPercent": "किमान {min}% दिव्यांगत्व हवे (तुमचे: {pct}%)",
+  "n.income": "कुटुंबाचे उत्पन्न वार्षिक ₹{max} किंवा कमी असावे", "n.ration": "हे रेशन कार्ड हवे: {list}",
+  "n.pucca": "फक्त पक्के घर नसलेल्या कुटुंबांसाठी", "n.daughter": "फक्त 10 वर्षांखालील मुलगी असलेल्या कुटुंबांसाठी",
+  "n.tax": "आयकर भरणाऱ्या कुटुंबांसाठी नाही", "n.govt": "सरकारी कर्मचारी असलेल्या कुटुंबांसाठी नाही",
+  "n.occupation": "फक्त यांच्यासाठी: {list}", "n.studentLevel": "फक्त या विद्यार्थ्यांसाठी: {list}", "n.land": "फक्त जमीन असलेल्या शेतकऱ्यांसाठी",
+  "n.special": "फक्त यांच्यासाठी: {list}", "n.anyOf": "यापैकी एक आवश्यक: {list}", "n.inactive": "ही योजना सध्या बंद आहे",
+  "c.or": "किंवा",
+
+  "ai.hint": "आमच्या यादीत नाही? AI सरकारी वेबसाइटवर कोणतीही योजना शोधू शकतो.",
+  "ai.button": "AI ने सर्व सरकारी योजना शोधा", "ai.searching": "अधिकृत वेबसाइटवर शोधत आहे… (10–20 सेकंद)",
+  "ai.badge": "AI ने शोधलेली – अधिकृत वेबसाइटवर तपासा", "ai.none": "AI ला जुळणारी योजना सापडली नाही.",
+  "ai.unavailable": "या API key वर AI वेब शोध उपलब्ध नाही. यासाठी Gemini key वर billing चालू करावे लागेल.",
+  "ai.error": "AI शोध झाला नाही. पुन्हा प्रयत्न करा.", "ai.sources": "स्रोत", "ai.addToDb": "डेटाबेसमध्ये जोडा",
+  "ai.added": "डेटाबेसमध्ये जोडली", "ai.more": "तपशील पहा", "ai.less": "तपशील लपवा", "ai.title": "AI शोध निकाल",
+
+  "adm.link": "तुम्ही अॅडमिन आहात का?", "adm.open": "अॅडमिन लॉग इन", "adm.title": "अॅडमिन लॉग इन",
+  "adm.email": "अॅडमिन ईमेल", "adm.password": "पासवर्ड", "adm.btn": "अॅडमिन म्हणून लॉग इन करा",
+  "adm.notAdmin": "हे अकाउंट अॅडमिन नाही. प्रोजेक्टच्या मालकाला ते जोडायला सांगा.",
+  "adm.wrong": "ईमेल किंवा पासवर्ड चुकीचा आहे.",
+  "dash.newSchemes": "नवीन जोडलेल्या योजना", "dash.newBadge": "नवीन", "notif.newScheme": "तुमच्यासाठी नवीन योजना: {scheme}",
+  "wb.title": "पुन्हा स्वागत आहे, {name}!", "wb.sub": "तुमची माहिती जतन केलेली आहे. तुम्हाला काय करायचे आहे?",
+  "wb.continue": "जतन केलेल्या माहितीसह पुढे जा", "wb.continueSub": "तुमच्या डॅशबोर्डवर जा. तुमच्या योजना आधीच तपासल्या आहेत.",
+  "wb.update": "प्रोफाइल अपडेट करा", "wb.updateSub": "काम, उत्पन्न, पत्ता किंवा कुटुंब बदलले? योग्य निकालांसाठी अपडेट करा.",
+  "wb.saved": "तुमची जतन केलेली माहिती", "wb.lastUpdated": "शेवटचे अपडेट: {date}", "wb.familyCount": "{n} कुटुंब सदस्य जोडले",
+  "wb.match": "{n} योजना तुमच्या कुटुंबासाठी", "wb.notYou": "तुम्ही नाही? लॉग आउट करा",
+  "land.statSchemes": "तपासण्यासाठी योजना", "land.statLang": "भाषा", "land.statFree": "मोफत, एजंटशिवाय",
+  "land.ctaTitle": "2 मिनिटांत तुमच्या कुटुंबाच्या योजना पहा", "land.ctaSub": "आधार, बँक किंवा PAN क्रमांकाची गरज नाही.",
+  "land.badge": "प्रत्येक भारतीय कुटुंबासाठी",
+  "login.sideTitle": "सर्व सरकारी योजना एकाच ठिकाणी", "login.side1": "तुमचे कुटुंब कोणत्या योजनांसाठी पात्र आहे ते पहा",
+  "login.side2": "लागणारी कागदपत्रे आणि अर्जाच्या पायऱ्या जाणून घ्या", "login.side3": "English, हिन्दी किंवा मराठीत वापरा",
+};
+
+export const DICTS = { en, hi, mr };
+
+/** Translate a key. Values in vars that are themselves keys get translated too (arrays become "a, b, c"). */
+export function translate(lang, key, vars) {
+  const dict = DICTS[lang] || en;
+  const word = (v) => (typeof v === "string" && (dict[v] || en[v]) ? dict[v] ?? en[v] : v);
+  let text = dict[key] ?? en[key] ?? key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      const value = Array.isArray(v) ? v.map(word).join(", ") : word(v);
+      text = text.replaceAll(`{${k}}`, value);
+    }
+  }
+  return text;
+}
+
+/** Turn an eligibility reason ({ key, vars, parts }) into words. */
+export function reasonText(lang, reason) {
+  if (reason.parts) {
+    const or = ` ${translate(lang, "c.or")} `;
+    return translate(lang, reason.key, { list: reason.parts.map((p) => reasonText(lang, p)).join(or) });
+  }
+  return translate(lang, reason.key, reason.vars);
+}
+
+/** Format a date as DD-MMM-YYYY, e.g. 18-Apr-2026 */
+export function formatDate(value) {
+  if (!value) return "";
+  const d = value instanceof Date ? value : new Date(value.length === 10 ? value + "T00:00:00" : value);
+  if (isNaN(d)) return String(value);
+  const m = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()];
+  return `${String(d.getDate()).padStart(2, "0")}-${m}-${d.getFullYear()}`;
+}

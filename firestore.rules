@@ -1,0 +1,44 @@
+rules_version = '2';
+
+// Paste this into Firebase Console -> Firestore Database -> Rules -> Publish
+// (or run: firebase deploy --only firestore:rules)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Schemes: anyone can read, only admins can add/edit/delete
+    match /schemes/{schemeId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Help centres: anyone can read, only admins can change
+    match /helpCenters/{centerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admin list: you can only check your own admin entry. Add admins by hand in the console.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Each user can only read and write their own data
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+
+      match /{subCollection}/{docId} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+  }
+}

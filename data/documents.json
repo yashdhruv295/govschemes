@@ -1,0 +1,140 @@
+{
+  "aadhaar": {
+    "name": "Aadhaar card",
+    "where": "Any Aadhaar Enrolment Centre (post offices, banks, CSCs). Find one on uidai.gov.in.",
+    "how": "Enrolment is free. Carry proof of identity and address. Download e-Aadhaar from myaadhaar.uidai.gov.in.",
+    "tip": "Link your mobile number to Aadhaar. Most schemes need OTP-based e-KYC."
+  },
+  "ration_card": {
+    "name": "Ration card",
+    "where": "Tehsil supply office or your state's food & civil supplies department website.",
+    "how": "Apply with Aadhaar of all family members, address proof and income proof.",
+    "tip": "The card type (AAY / Priority / APL) decides many schemes. Keep family member details up to date."
+  },
+  "income_cert": {
+    "name": "Income certificate",
+    "where": "Tehsil office, CSC / Setu centre, or online on your state portal (Maharashtra: Aaple Sarkar).",
+    "how": "Give Aadhaar, ration card, and salary slip / Talathi report / self-declaration of income.",
+    "tip": "It is usually valid for one financial year. Apply early before scholarship deadlines."
+  },
+  "caste_cert": {
+    "name": "Caste certificate",
+    "where": "SDO / Tehsil office, or online on your state portal (Maharashtra: Aaple Sarkar).",
+    "how": "Give proof of caste of a blood relative (school leaving certificate, old records) and residence proof.",
+    "tip": "For higher education and jobs in Maharashtra you may also need a Caste Validity Certificate."
+  },
+  "domicile": {
+    "name": "Domicile / residence certificate",
+    "where": "Tehsil office or your state portal (Maharashtra: Aaple Sarkar).",
+    "how": "Give proof that you have lived in the state for the required years (school records, ration card, electricity bill).",
+    "tip": "Needed for most state schemes and scholarships."
+  },
+  "bank_passbook": {
+    "name": "Bank account passbook",
+    "where": "Any bank or post office. India Post Payments Bank works at your doorstep.",
+    "how": "You can open a zero-balance account under PM Jan Dhan Yojana with Aadhaar.",
+    "tip": "Link Aadhaar to your bank account (DBT) so money from schemes reaches you directly."
+  },
+  "land_record": {
+    "name": "Land record (7/12 extract / Khatauni)",
+    "where": "Talathi office, or online land records portal (Maharashtra: Mahabhumi).",
+    "how": "Search with your village and survey number and download the digitally signed copy.",
+    "tip": "Check that the land is in your own name."
+  },
+  "sowing_certificate": {
+    "name": "Sowing certificate / crop details",
+    "where": "Talathi / Patwari or agriculture office. Some states use e-Peek Pahani (crop survey app).",
+    "how": "Record the crop you sowed this season.",
+    "tip": "Needed for crop insurance claims."
+  },
+  "mobile": {
+    "name": "Mobile number linked to Aadhaar",
+    "where": "Aadhaar Enrolment Centre or post office.",
+    "how": "Ask for a mobile number update. A small fee applies.",
+    "tip": "Most online applications send OTPs to this number."
+  },
+  "photo": {
+    "name": "Passport-size photo",
+    "where": "Any photo studio.",
+    "how": "Keep 4–6 recent colour photos.",
+    "tip": "Keep a scanned copy (under 200 KB) on your phone for online forms."
+  },
+  "address_proof": {
+    "name": "Address proof",
+    "where": "Use Aadhaar, ration card, electricity bill or voter ID.",
+    "how": "Any one valid document with your current address.",
+    "tip": "The address should match on all your documents."
+  },
+  "age_proof": {
+    "name": "Age proof",
+    "where": "Birth certificate, school leaving certificate, Aadhaar or voter ID.",
+    "how": "Any one valid document showing date of birth.",
+    "tip": "For pensions, the age on all documents should match."
+  },
+  "bpl_proof": {
+    "name": "BPL proof",
+    "where": "Gram Panchayat / municipal office (BPL list), or your Antyodaya / Priority ration card.",
+    "how": "Ask for a BPL certificate or extract from the BPL list.",
+    "tip": "Needed for NSAP pensions and many housing schemes."
+  },
+  "disability_cert": {
+    "name": "Disability certificate (UDID card)",
+    "where": "Apply online on the UDID portal (swavlambancard.gov.in). The medical check is at a government hospital.",
+    "how": "Fill the form, upload photo and documents, then go for the medical assessment.",
+    "tip": "The percentage of disability on the certificate decides eligibility for many schemes."
+  },
+  "death_cert_husband": {
+    "name": "Husband's death certificate",
+    "where": "Gram Panchayat or municipal office where the death was registered.",
+    "how": "Apply with the hospital record or a local declaration.",
+    "tip": "Get a few certified copies."
+  },
+  "birth_cert_girl": {
+    "name": "Daughter's birth certificate",
+    "where": "Gram Panchayat or municipal office where the birth was registered.",
+    "how": "Births should be registered within 21 days; late registration is also possible.",
+    "tip": "Needed for Sukanya Samriddhi and most girl-child schemes."
+  },
+  "mcp_card": {
+    "name": "Mother & Child Protection (MCP) card",
+    "where": "Anganwadi centre or government health centre.",
+    "how": "You get it when you register your pregnancy.",
+    "tip": "Get all check-ups recorded on it. Instalments depend on these entries."
+  },
+  "marksheet": {
+    "name": "Previous year's marksheet",
+    "where": "Your school or college / board website.",
+    "how": "Keep the original and a scanned copy.",
+    "tip": "Needed every year for scholarship renewal."
+  },
+  "admission_proof": {
+    "name": "Admission proof / bonafide certificate",
+    "where": "Your college office.",
+    "how": "Ask for a bonafide certificate for the current year.",
+    "tip": "Apply as soon as admission is confirmed."
+  },
+  "fee_receipt": {
+    "name": "Fee receipt",
+    "where": "Your college office.",
+    "how": "Keep the receipt for fees paid this year.",
+    "tip": "Scholarships often refund fees based on this."
+  },
+  "job_card": {
+    "name": "MGNREGA job card",
+    "where": "Gram Panchayat.",
+    "how": "Apply with photo and Aadhaar of adult family members.",
+    "tip": "Needed for PMAY-G wage support."
+  },
+  "business_plan": {
+    "name": "Simple business plan / project report",
+    "where": "Prepare yourself, or get help at a bank, CSC or MSME office.",
+    "how": "Write what you will do, the cost, expected income and how you will repay.",
+    "tip": "Keep quotations for machines or stock you plan to buy."
+  },
+  "vendor_certificate": {
+    "name": "Vending certificate / Letter of recommendation",
+    "where": "Your municipal corporation / urban local body.",
+    "how": "Street vendors identified in the survey get a certificate. Others can ask for a letter of recommendation.",
+    "tip": "Needed for PM SVANidhi."
+  }
+}
