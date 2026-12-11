@@ -118,3 +118,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Invisible reCAPTCHA: the floating badge covered the "Continue with Google" button.
+   Google allows hiding it if the reCAPTCHA notice is shown in the page (see login page). */
+.grecaptcha-badge { visibility: hidden !important; }

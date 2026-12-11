@@ -147,8 +147,8 @@ function Topbar({ onMenu }) {
           <Icon name="menu" />
         </button>
 
-        <form className="flex min-w-[200px] flex-1 gap-2" onSubmit={(e) => { e.preventDefault(); search(); }} role="search">
-          <label className="flex min-h-11 flex-1 items-center gap-2 rounded-xl border border-[#CBD3E1] bg-white px-3">
+        <form className="flex min-w-0 flex-[1_1_220px] gap-2" onSubmit={(e) => { e.preventDefault(); search(); }} role="search">
+          <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#CBD3E1] bg-white px-3">
             <Icon name="search" className="text-muted" />
             <span className="sr-only">{t("c.search")}</span>
             <input

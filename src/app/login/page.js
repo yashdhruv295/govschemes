@@ -17,7 +17,7 @@ import { useLang } from "@/lib/lang-context";
 
 export default function LoginPage() {
   const { t } = useLang();
-  const { user, profile, isAdmin, adminChecked, firebaseConfigured } = useApp();
+  const { user, authLoading, profile, isAdmin, adminChecked, firebaseConfigured } = useApp();
   const router = useRouter();
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -40,11 +40,12 @@ export default function LoginPage() {
 
   // Already logged in -> send to the right place
   useEffect(() => {
-    if (adminFlow.current || !user || profile === undefined || !adminChecked) return;
+    // Wait until BOTH the profile and the admin check have really loaded for this user
+    if (adminFlow.current || authLoading || !user || profile === undefined || !adminChecked) return;
     if (isAdmin && !profile) router.replace("/admin");
     // Returning user with a saved profile -> "Welcome back" choice screen (no need to fill the form again)
     else router.replace(profile ? "/welcome" : "/onboarding");
-  }, [user, profile, isAdmin, adminChecked, router]);
+  }, [authLoading, user, profile, isAdmin, adminChecked, router]);
 
   const fail = (err) => {
     console.error(err);
@@ -185,6 +186,11 @@ export default function LoginPage() {
 
           {error && <p role="alert" className="mt-4 text-sm font-semibold text-bad">{error}</p>}
           <div id="recaptcha-box" />
+          <p className="mt-4 text-center text-[11px] leading-relaxed text-muted">
+            Protected by reCAPTCHA · Google{" "}
+            <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Privacy</a> &amp;{" "}
+            <a className="underline" href="https://policies.google.com/terms" target="_blank" rel="noreferrer">Terms</a>
+          </p>
         </div>
 
         {/* ---------- Admin login ---------- */}

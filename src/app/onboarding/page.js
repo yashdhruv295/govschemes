@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import ProfileForm from "@/components/ProfileForm";
 import { Loading } from "@/components/ui";
@@ -16,11 +16,20 @@ export default function OnboardingPage() {
   const { user, authLoading, profile, saveProfile } = useApp();
   const router = useRouter();
 
+  // The form is for NEW users. A user who already has a saved profile is sent to the "Welcome back" screen,
+  // unless they opened it on purpose with /onboarding?edit=1.
+  const [editMode, setEditMode] = useState(null);
   useEffect(() => {
-    if (!authLoading && !user) router.replace("/login");
-  }, [authLoading, user, router]);
+    setEditMode(new URLSearchParams(window.location.search).get("edit") === "1");
+  }, []);
 
-  if (authLoading || !user || profile === undefined) return <Loading full />;
+  useEffect(() => {
+    if (authLoading || editMode === null) return;
+    if (!user) router.replace("/login");
+    else if (profile && !editMode) router.replace("/welcome");
+  }, [authLoading, user, profile, editMode, router]);
+
+  if (authLoading || !user || profile === undefined || editMode === null || (profile && !editMode)) return <Loading full />;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5 p-4 sm:p-6">

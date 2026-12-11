@@ -26,7 +26,7 @@ export function AppProvider({ children }) {
   const [family, setFamily] = useState([]);
   const [saved, setSaved] = useState([]);
   const [applications, setApplications] = useState([]);
-  const [schemes, setSchemes] = useState([]);
+  const [schemes, setSchemes] = useState(localSchemes); // show built-in schemes at once (no "0+" flash)
   const [schemesFromDb, setSchemesFromDb] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminChecked, setAdminChecked] = useState(false);
@@ -38,6 +38,13 @@ export function AppProvider({ children }) {
       return;
     }
     return onAuthStateChanged(auth(), (u) => {
+      // FIX (returning user): on login, mark profile + admin check as "loading" in the SAME update as the user.
+      // Earlier the old logged-out value (profile = null) was still there for one render, so the login page
+      // thought "no profile" and sent returning users to the empty form.
+      if (u) {
+        setProfile(undefined);
+        setAdminChecked(false);
+      }
       setUser(u);
       setAuthLoading(false);
       if (!u) {
@@ -92,7 +99,11 @@ export function AppProvider({ children }) {
     const d = db();
     const uid = user.uid;
     const unsubs = [
-      onSnapshot(doc(d, "users", uid), (s) => setProfile(s.exists() ? s.data() : null)),
+      onSnapshot(doc(d, "users", uid), { includeMetadataChanges: true }, (s) => {
+        // An empty answer from the local cache is not trusted (wait for the server), so a saved profile is never missed
+        if (!s.exists() && s.metadata.fromCache) return;
+        setProfile(s.exists() ? s.data() : null);
+      }),
       onSnapshot(collection(d, "users", uid, "family"), (s) => setFamily(s.docs.map((x) => ({ id: x.id, ...x.data() })))),
       onSnapshot(collection(d, "users", uid, "saved"), (s) => setSaved(s.docs.map((x) => ({ id: x.id, ...x.data() })))),
       onSnapshot(collection(d, "users", uid, "applications"), (s) =>
