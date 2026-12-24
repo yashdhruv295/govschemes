@@ -26,6 +26,22 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // AI bot suggestions: only admins can see, approve or reject them.
+    // The bot itself writes with the Admin SDK (server), which does not need a rule.
+    match /schemeSuggestions/{suggestionId} {
+      allow read, update: if isAdmin();
+      allow create, delete: if false;
+    }
+
+    // Reports of each bot run: admins can read, only the server writes
+    match /botRuns/{runId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // botSeenLinks (press releases the bot already checked) has no rule on purpose:
+    // only the server (Admin SDK) uses it, browsers can't read or write it.
+
     // Admin list: you can only check your own admin entry. Add admins by hand in the console.
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;

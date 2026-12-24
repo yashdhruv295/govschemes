@@ -5,9 +5,10 @@
 // Every change appears on users' dashboards straight away (live Firestore listener).
 
 import { useEffect, useMemo, useState } from "react";
-import { addDoc, collection, deleteDoc, doc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDocs, onSnapshot, query, serverTimestamp, setDoc, where } from "firebase/firestore";
 import Icon from "@/components/Icon";
 import SchemeForm from "@/components/admin/SchemeForm";
+import AiSuggestions from "@/components/admin/AiSuggestions";
 import { findDuplicate } from "@/components/admin/scheme-utils";
 import { db } from "@/lib/firebase";
 import { useApp } from "@/lib/app-context";
@@ -16,17 +17,33 @@ import { translate, formatDate } from "@/lib/i18n";
 
 export default function AdminPage() {
   const [tab, setTab] = useState("schemes");
+  const [pending, setPending] = useState([]);
+
+  // Live list of AI suggestions waiting for review (for the tab count and the tab itself)
+  useEffect(() => {
+    const q = query(collection(db(), "schemeSuggestions"), where("status", "==", "pending"));
+    return onSnapshot(
+      q,
+      (snap) => setPending(snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.foundAt?.toMillis?.() || 0) - (a.foundAt?.toMillis?.() || 0))),
+      () => setPending([]),
+    );
+  }, []);
+
   return (
     <div className="fade-up flex flex-col gap-5">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button className={`btn ${tab === "schemes" ? "btn-primary" : ""}`} onClick={() => setTab("schemes")}>
           <Icon name="grid" size={18} /> Schemes
+        </button>
+        <button className={`btn ${tab === "ai" ? "btn-primary" : ""}`} onClick={() => setTab("ai")}>
+          <Icon name="sparkle" size={18} /> AI suggestions
+          {pending.length > 0 && <span className="pill bg-bad text-white">{pending.length}</span>}
         </button>
         <button className={`btn ${tab === "centres" ? "btn-primary" : ""}`} onClick={() => setTab("centres")}>
           <Icon name="pin" size={18} /> Help centres
         </button>
       </div>
-      {tab === "schemes" ? <SchemesAdmin /> : <CentresAdmin />}
+      {tab === "schemes" ? <SchemesAdmin /> : tab === "ai" ? <AiSuggestions pending={pending} /> : <CentresAdmin />}
     </div>
   );
 }

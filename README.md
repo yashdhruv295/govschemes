@@ -202,3 +202,33 @@ admins/{uid}             (exists = admin)
 - Bhashini speech-to-text for languages the browser doesn't support
 - More states and auto-alerts when the admin adds a new scheme
 - Play Store / App Store app with Capacitor
+
+## AI scheme bot (human-in-the-loop)
+
+Once a day the bot looks for **new or changed government schemes** and saves them as **pending suggestions**.
+Nothing goes live until an admin presses **Approve** in *Admin panel → AI suggestions*.
+
+How it works
+1. **Vercel Cron** calls `/api/cron/scheme-bot` once a day at 08:00 IST (`vercel.json`). The Hobby plan allows one run per day, which is enough.
+2. **Finding schemes** (`BOT_SOURCE`):
+   - `feeds` (default, **free**): reads the official **PIB press-release RSS feed**, keeps posts from the last 7 days whose titles mention a scheme, asks Gemini which ones announce a new or changed scheme, opens those official pages and fills the scheme form from them. Each post is checked only once (`botSeenLinks`).
+   - `search` (needs billing): Gemini + Google Search over `.gov.in` / `.nic.in` sites for central and `BOT_STATES` schemes.
+3. Each answer is cleaned into our scheme format (same code as **Fill with AI**: `src/lib/server/gemini-scheme.js`).
+4. **Duplicate check** (same as the admin form): schemes already on the site, or already approved or rejected, are skipped.
+5. New ones are saved in Firestore **`schemeSuggestions`** with `status: "pending"`, and a run report is saved in **`botRuns`**.
+6. The admin sees **AI suggestions (n)** with the source links, then clicks **Approve**, **Edit** or **Reject**. An approved scheme goes live at once with a **New** badge.
+
+**Missing schemes:** the bot also finds schemes that are **already running but not on our website**. Gemini only names a scheme and its official `.gov.in` / `.nic.in` page. The bot then opens that page and fills every detail from it, so nothing comes from the AI's memory. If the page does not open, the scheme is skipped.
+
+The daily cron alternates between the two: **new announcements** on even days, and **missing schemes** on odd days (one category at a time: central first, then each state in `BOT_STATES`).
+The admin can also run either one by hand (*Find new announcements* / *Find missing schemes* with a category and level), for example for a demo.
+
+Setup
+- Firebase Console → Project settings → Service accounts → **Generate new private key**. Convert the file to base64 and set it as `FIREBASE_SERVICE_ACCOUNT_BASE64`, then delete the `.json` file.
+- Set `CRON_SECRET` to any long random text.
+- Set `BOT_SOURCE=feeds` (free). Use `search` only if billing is on for the Gemini key.
+- Add the same three variables in **Vercel → Settings → Environment Variables**, then redeploy.
+- Publish the new `firestore.rules`.
+- `feeds` mode uses about 4 Gemini requests per run, so it fits in the free tier. If a limit is hit, the run report in the admin panel says so.
+
+Files: `src/lib/server/scheme-bot.js`, `src/lib/server/firebase-admin.js`, `src/app/api/cron/scheme-bot/route.js`, `src/app/api/scheme-bot/run/route.js`, `src/components/admin/AiSuggestions.js`.

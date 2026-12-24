@@ -10,13 +10,10 @@ export const STATES = [
   "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry",
 ];
 
-export const MAHARASHTRA_DISTRICTS = [
-  "Ahilyanagar", "Akola", "Amravati", "Beed", "Bhandara", "Buldhana", "Chandrapur",
-  "Chhatrapati Sambhajinagar", "Dharashiv", "Dhule", "Gadchiroli", "Gondia", "Hingoli", "Jalgaon",
-  "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban", "Nagpur", "Nanded", "Nandurbar",
-  "Nashik", "Palghar", "Parbhani", "Pune", "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg",
-  "Solapur", "Thane", "Wardha", "Washim", "Yavatmal",
-];
+// Districts for every state are in districts.js
+export { DISTRICTS, districtsFor, matchDistrict } from "./districts.js";
+import { DISTRICTS } from "./districts.js";
+export const MAHARASHTRA_DISTRICTS = DISTRICTS.Maharashtra;
 
 export const GENDERS = ["male", "female", "transgender"];
 export const AREAS = ["rural", "urban"];

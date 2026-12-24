@@ -7,7 +7,7 @@ import { useState } from "react";
 import Icon from "./Icon";
 import { useLang } from "@/lib/lang-context";
 import {
-  STATES, MAHARASHTRA_DISTRICTS, GENDERS, AREAS, CATEGORIES, MARITAL, RATION_CARDS, INCOME_RANGES,
+  STATES, districtsFor, matchDistrict, GENDERS, AREAS, CATEGORIES, MARITAL, RATION_CARDS, INCOME_RANGES,
   OCCUPATIONS, STUDENT_LEVELS, EDUCATION_LEVELS, SPECIAL,
 } from "@/lib/options";
 
@@ -15,12 +15,21 @@ const RELATIONS = ["spouse", "son", "daughter", "father", "mother", "grandparent
 
 export default function ProfileForm({ initial = {}, isMember = false, onSave, onCancel }) {
   const { t } = useLang();
-  const [data, setData] = useState({ special: [], ...initial });
+  // A district typed by hand earlier ("surat") is matched to the list spelling ("Surat")
+  const [data, setData] = useState(() => ({
+    special: [],
+    ...initial,
+    ...(initial.district ? { district: matchDistrict(initial.state, initial.district) || initial.district } : {}),
+  }));
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   const set = (field, value) => setData((d) => ({ ...d, [field]: value }));
+
+  // New state -> keep the district only if it belongs to that state
+  const changeState = (state) =>
+    setData((d) => ({ ...d, state, district: matchDistrict(state, d.district) || "" }));
 
   const steps = isMember
     ? ["step.basic", "step.social", "step.work", "step.special"]
@@ -80,12 +89,8 @@ export default function ProfileForm({ initial = {}, isMember = false, onSave, on
           <Choices label={t("f.gender")} value={data.gender} onChange={(v) => set("gender", v)} options={GENDERS} prefix="gender." />
           {!isMember && (
             <>
-              <Select label={t("f.state")} value={data.state} onChange={(v) => set("state", v)} options={STATES} raw />
-              {data.state === "Maharashtra" ? (
-                <Select label={t("f.district")} value={data.district} onChange={(v) => set("district", v)} options={MAHARASHTRA_DISTRICTS} raw />
-              ) : (
-                <Text label={t("f.district")} value={data.district} onChange={(v) => set("district", v)} />
-              )}
+              <Select label={t("f.state")} value={data.state} onChange={(v) => changeState(v)} options={STATES} raw />
+              <DistrictField key={data.state || "none"} state={data.state} value={data.district} onChange={(v) => set("district", v)} />
               <Choices label={t("f.area")} value={data.area} onChange={(v) => set("area", v)} options={AREAS} prefix="area." />
             </>
           )}
@@ -195,6 +200,46 @@ function Text({ label, value, onChange, ...rest }) {
       <span className="label">{label}</span>
       <input className="input" value={value ?? ""} onChange={(e) => onChange(e.target.value)} {...rest} />
     </label>
+  );
+}
+
+// District list for the chosen state, plus "Other" to type a name that is not in the list
+const OTHER = "__other__";
+function DistrictField({ state, value, onChange }) {
+  const { t } = useLang();
+  const list = districtsFor(state);
+  const listed = matchDistrict(state, value);
+  const [typing, setTyping] = useState(() => !!value && !listed);
+
+  if (!state || list.length === 0) {
+    return <Text label={t("f.district")} value={value} onChange={onChange} disabled={!state} placeholder={!state ? t("f.districtPickState") : ""} />;
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="block">
+        <span className="label">{t("f.district")}</span>
+        <select
+          className="input"
+          value={typing ? OTHER : listed || ""}
+          onChange={(e) => {
+            if (e.target.value === OTHER) {
+              setTyping(true);
+              onChange("");
+            } else {
+              setTyping(false);
+              onChange(e.target.value);
+            }
+          }}
+        >
+          <option value="">{t("c.select")}</option>
+          {list.map((d) => <option key={d} value={d}>{d}</option>)}
+          <option value={OTHER}>{t("f.districtOther")}</option>
+        </select>
+      </label>
+      {typing && (
+        <input className="input" value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder={t("f.districtType")} aria-label={t("f.districtType")} autoFocus />
+      )}
+    </div>
   );
 }
 

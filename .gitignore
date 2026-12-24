@@ -6,3 +6,8 @@ out
 .DS_Store
 .vercel
 *.log
+
+# Firebase service account keys - never commit
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
