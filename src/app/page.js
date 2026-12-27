@@ -3,6 +3,8 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import Icon from "@/components/Icon";
+import ThemeToggle from "@/components/ThemeToggle";
+import SchemeStats from "@/components/SchemeStats";
 import { CategoryIcon, FraudBanner } from "@/components/ui";
 import { useLang } from "@/lib/lang-context";
 import { useApp } from "@/lib/app-context";
@@ -24,6 +26,7 @@ export default function Landing() {
             <span className="font-display text-lg font-semibold">{t("app.name")}</span>
           </div>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <div role="group" aria-label={t("top.language")} className="flex overflow-hidden rounded-xl border border-[#CBD3E1] bg-white">
               {LANGS.map((l) => (
                 <button key={l.code} type="button" onClick={() => setLang(l.code)} aria-pressed={lang === l.code}
@@ -54,17 +57,12 @@ export default function Landing() {
               </Link>
               <a href="#how" className="btn min-h-12 px-6 text-base">{t("land.how")}</a>
             </div>
-            <div className="grid max-w-lg grid-cols-3 gap-3 pt-2">
-              {[
-                [`${schemes.length}+`, t("land.statSchemes")],
-                ["3", t("land.statLang")],
-                ["₹0", t("land.statFree")],
-              ].map(([n, label]) => (
-                <div key={label} className="rounded-2xl border border-line bg-white/80 p-3 text-center shadow-[var(--shadow-card)]">
-                  <div className="font-display text-2xl font-bold text-brand">{n}</div>
-                  <div className="text-xs text-muted">{label}</div>
-                </div>
-              ))}
+            {/* How many schemes: Central vs State / UT (updates live) */}
+            <div className="max-w-lg pt-2">
+              <SchemeStats schemes={schemes} card={false} title={false} />
+              <p className="mt-2.5 text-center text-sm text-muted">
+                ₹0 · {t("land.statFree")} · {t("land.statLang")}: English, हिंदी, मराठी
+              </p>
             </div>
           </div>
           <div className="fade-up relative" style={{ animationDelay: ".15s" }}>

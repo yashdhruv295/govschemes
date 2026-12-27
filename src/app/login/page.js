@@ -11,13 +11,15 @@ import {
   GoogleAuthProvider, RecaptchaVerifier, signInWithEmailAndPassword, signInWithPhoneNumber, signInWithPopup, signOut,
 } from "firebase/auth";
 import Icon from "@/components/Icon";
+import ThemeToggle from "@/components/ThemeToggle";
+import SchemeStats from "@/components/SchemeStats";
 import { auth } from "@/lib/firebase";
 import { isAdminUser, useApp } from "@/lib/app-context";
 import { useLang } from "@/lib/lang-context";
 
 export default function LoginPage() {
   const { t } = useLang();
-  const { user, authLoading, profile, isAdmin, adminChecked, firebaseConfigured } = useApp();
+  const { user, authLoading, profile, isAdmin, adminChecked, firebaseConfigured, schemes } = useApp();
   const router = useRouter();
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -140,7 +142,9 @@ export default function LoginPage() {
         </div>
       </aside>
 
-      <div className="flex items-center justify-center p-4 sm:p-8">
+      <div className="relative flex items-center justify-center p-4 pt-20 sm:p-8 sm:pt-20 lg:pt-8">
+      {/* Light / dark mode */}
+      <ThemeToggle label className="absolute right-4 top-4 sm:right-8" />
       <div className="stagger flex w-full max-w-md flex-col gap-4">
         <div className="card p-6 sm:p-8">
           <Link href="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
@@ -193,6 +197,9 @@ export default function LoginPage() {
           </p>
         </div>
 
+        {/* ---------- How many schemes: Central vs State / UT ---------- */}
+        <SchemeStats schemes={schemes} />
+
         {/* ---------- Admin login ---------- */}
         <div className="card">
           {!showAdmin ? (
@@ -224,3 +231,4 @@ export default function LoginPage() {
     </div>
   );
 }
+

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
+import ThemeToggle from "@/components/ThemeToggle";
 import { InstallButton, Loading, VoiceButton } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { useLang } from "@/lib/lang-context";
@@ -113,6 +114,7 @@ function Sidebar({ isAdmin, pathname, logout, onClose }) {
           {t("top.simple")}
           <input type="checkbox" className="h-5 w-5 accent-brand" checked={simple} onChange={(e) => setSimple(e.target.checked)} />
         </label>
+        <ThemeToggle label className="w-full" />
         <InstallButton />
         <p className="text-center text-xs text-muted">{t("top.works")}</p>
         <button className="btn" onClick={logout}>

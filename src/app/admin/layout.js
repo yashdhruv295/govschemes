@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Icon from "@/components/Icon";
+import ThemeToggle from "@/components/ThemeToggle";
 import { Loading } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 
@@ -53,6 +54,7 @@ export default function AdminLayout({ children }) {
             </div>
           </Link>
           <div className="ml-auto flex flex-wrap gap-2">
+            <ThemeToggle />
             <Link href="/schemes" className="btn" target="_blank">View website <Icon name="external" size={16} /></Link>
             <button className="btn" onClick={async () => { await logout(); router.replace("/login?admin=1"); }}>
               <Icon name="logout" size={18} /> Log out

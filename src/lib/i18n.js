@@ -53,7 +53,7 @@ const en = {
   "form.saved": "Profile saved", "form.title": "Your profile", "form.memberTitle": "Family member details",
   "form.specialHint": "Tick all that apply. Skip if none.",
 
-  "f.name": "Full name", "f.age": "Age", "f.gender": "Gender", "f.state": "State", "f.district": "District", "f.districtOther": "Other (not in list)", "f.districtType": "Type your district name", "f.districtPickState": "Choose your state first",
+  "f.name": "Full name", "f.age": "Age", "f.gender": "Gender", "f.state": "State", "f.district": "District", "theme.dark": "Dark mode", "theme.light": "Light mode", "login.statTitle": "Schemes available here", "login.statTotal": "Total schemes", "login.statCentral": "Central schemes", "login.statState": "State / UT schemes", "login.statStates": "from {n} states / UTs", "login.statStates1": "from 1 state", "login.statCentralSub": "Govt of India", "f.districtOther": "Other (not in list)", "f.districtType": "Type your district name", "f.districtPickState": "Choose your state first",
   "f.area": "Area", "f.language": "Language", "f.category": "Category", "f.minority": "Do you belong to a minority community?",
   "f.maritalStatus": "Marital status", "f.disability": "Any disability?", "f.disabilityPercent": "Disability percentage",
   "f.incomeRange": "Annual family income", "f.incomeExact": "exact family income", "f.rationCard": "Ration card type",
@@ -247,7 +247,7 @@ const hi = {
   "form.saved": "प्रोफ़ाइल सहेजी गई", "form.title": "आपकी प्रोफ़ाइल", "form.memberTitle": "परिवार के सदस्य की जानकारी",
   "form.specialHint": "जो लागू हों उन पर टिक करें। कोई नहीं हो तो छोड़ दें।",
 
-  "f.name": "पूरा नाम", "f.age": "उम्र", "f.gender": "लिंग", "f.state": "राज्य", "f.district": "ज़िला", "f.districtOther": "अन्य (सूची में नहीं)", "f.districtType": "अपने ज़िले का नाम लिखें", "f.districtPickState": "पहले अपना राज्य चुनें",
+  "f.name": "पूरा नाम", "f.age": "उम्र", "f.gender": "लिंग", "f.state": "राज्य", "f.district": "ज़िला", "theme.dark": "डार्क मोड", "theme.light": "लाइट मोड", "login.statTitle": "यहाँ उपलब्ध योजनाएं", "login.statTotal": "कुल योजनाएं", "login.statCentral": "केंद्र की योजनाएं", "login.statState": "राज्य / UT की योजनाएं", "login.statStates": "{n} राज्यों / UT से", "login.statStates1": "1 राज्य से", "login.statCentralSub": "भारत सरकार", "f.districtOther": "अन्य (सूची में नहीं)", "f.districtType": "अपने ज़िले का नाम लिखें", "f.districtPickState": "पहले अपना राज्य चुनें",
   "f.area": "क्षेत्र", "f.language": "भाषा", "f.category": "वर्ग", "f.minority": "क्या आप अल्पसंख्यक समुदाय से हैं?",
   "f.maritalStatus": "वैवाहिक स्थिति", "f.disability": "कोई दिव्यांगता?", "f.disabilityPercent": "दिव्यांगता प्रतिशत",
   "f.incomeRange": "परिवार की सालाना आय", "f.incomeExact": "परिवार की सही आय", "f.rationCard": "राशन कार्ड का प्रकार",
@@ -441,7 +441,7 @@ const mr = {
   "form.saved": "प्रोफाइल जतन केली", "form.title": "तुमची प्रोफाइल", "form.memberTitle": "कुटुंबातील सदस्याची माहिती",
   "form.specialHint": "लागू असेल त्यावर टिक करा. काही नसेल तर सोडून द्या.",
 
-  "f.name": "पूर्ण नाव", "f.age": "वय", "f.gender": "लिंग", "f.state": "राज्य", "f.district": "जिल्हा", "f.districtOther": "इतर (यादीत नाही)", "f.districtType": "तुमच्या जिल्ह्याचे नाव लिहा", "f.districtPickState": "आधी तुमचे राज्य निवडा",
+  "f.name": "पूर्ण नाव", "f.age": "वय", "f.gender": "लिंग", "f.state": "राज्य", "f.district": "जिल्हा", "theme.dark": "डार्क मोड", "theme.light": "लाइट मोड", "login.statTitle": "येथे उपलब्ध योजना", "login.statTotal": "एकूण योजना", "login.statCentral": "केंद्राच्या योजना", "login.statState": "राज्य / UT योजना", "login.statStates": "{n} राज्ये / UT मधून", "login.statStates1": "1 राज्यातून", "login.statCentralSub": "भारत सरकार", "f.districtOther": "इतर (यादीत नाही)", "f.districtType": "तुमच्या जिल्ह्याचे नाव लिहा", "f.districtPickState": "आधी तुमचे राज्य निवडा",
   "f.area": "भाग", "f.language": "भाषा", "f.category": "प्रवर्ग", "f.minority": "तुम्ही अल्पसंख्याक समाजाचे आहात का?",
   "f.maritalStatus": "वैवाहिक स्थिती", "f.disability": "काही दिव्यांगत्व आहे का?", "f.disabilityPercent": "दिव्यांगत्व टक्केवारी",
   "f.incomeRange": "कुटुंबाचे वार्षिक उत्पन्न", "f.incomeExact": "कुटुंबाचे नेमके उत्पन्न", "f.rationCard": "रेशन कार्डचा प्रकार",

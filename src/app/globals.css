@@ -122,3 +122,78 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0
 /* Invisible reCAPTCHA: the floating badge covered the "Continue with Google" button.
    Google allows hiding it if the reCAPTCHA notice is shown in the page (see login page). */
 .grecaptcha-badge { visibility: hidden !important; }
+
+/* =====================================================================
+   DARK MODE  (html.dark is set by the sun/moon button, see lib/theme.js)
+   The colour names stay the same, only their values change, so every page
+   follows automatically. A few hard-coded light colours are fixed below.
+   ===================================================================== */
+html.dark {
+  color-scheme: dark;
+  --color-brand: #8EA6FF;        /* used for text/links: light blue on dark */
+  --color-brand-2: #A9BBFF;
+  --color-brand-soft: #1B2747;
+  --color-accent-soft: #3A2A16;
+  --color-ink: #E6EAF2;
+  --color-muted: #A3ADC0;
+  --color-line: #273146;
+  --color-page: #0B1120;
+  --color-ok: #4ADE80;
+  --color-ok-soft: #12301F;
+  --color-warn: #FBBF24;
+  --color-warn-soft: #33270C;
+  --color-bad: #F87171;
+  --color-bad-soft: #3A1616;
+  --surface: #131B2E;
+  --surface-2: #18223A;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -14px rgba(0, 0, 0, .7);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, .45), 0 18px 36px -16px rgba(0, 0, 0, .8);
+}
+html.dark body {
+  background:
+    radial-gradient(900px 500px at 100% -10%, rgba(91, 120, 255, .12), transparent 60%),
+    radial-gradient(700px 400px at -10% 110%, rgba(245, 158, 66, .06), transparent 60%),
+    var(--color-page);
+  background-attachment: fixed;
+}
+
+/* Surfaces that were white */
+html.dark .card,
+html.dark .bg-white,
+html.dark .input,
+html.dark .choice,
+html.dark .btn:not(.btn-primary):not(.btn-accent) { background-color: var(--surface); }
+html.dark .bg-white\/95, html.dark .bg-white\/80 { background-color: rgba(19, 27, 46, .9); }
+html.dark .glass { background: rgba(11, 17, 32, .78); }
+html.dark .to-white { --tw-gradient-to: var(--surface); }
+html.dark .from-white { --tw-gradient-from: var(--surface); }
+html.dark .skeleton { background: linear-gradient(90deg, #1A2338 0%, #222C44 40%, #1A2338 80%); background-size: 800px 100%; }
+
+/* Borders that were light grey */
+html.dark .card, html.dark .input, html.dark .choice,
+html.dark .btn:not(.btn-primary):not(.btn-accent),
+html.dark [class*="border-[#CBD3E1]"] { border-color: #334059; }
+html.dark .card-hover:hover { border-color: #4A5C8A; }
+html.dark .choice:has(:checked) { border-color: var(--color-brand); }
+
+/* Filled brand backgrounds keep a deep blue so white text stays readable */
+html.dark .bg-brand { background-color: #2F4FB8; }
+html.dark .btn-primary { background-image: linear-gradient(135deg, #2B48A8 0%, #4466E0 100%); }
+html.dark .bg-bad { background-color: #DC2626; }
+html.dark .accent-brand { accent-color: #6C8CFF; }
+
+/* Hard-coded dark text colours -> light versions */
+html.dark [class*="text-[#3A4354]"], html.dark [class*="text-[#475467]"] { color: #C3CAD8; }
+html.dark [class*="text-[#93370D]"], html.dark [class*="text-[#9A4B07]"], html.dark [class*="text-[#B45309]"],
+html.dark [class*="text-[#7A2E0E]"] { color: #FCD34D; }
+html.dark [class*="text-[#7A271A]"], html.dark [class*="text-[#912018]"], html.dark [class*="text-[#5C1A14]"] { color: #FCA5A5; }
+html.dark [class*="text-[#1E6B3E]"] { color: #86EFAC; }
+html.dark [class*="text-[#6941C6]"] { color: #C4B5FD; }
+html.dark [class*="bg-[#F4EBFF]"] { background-color: #2A1F4A; }
+html.dark [class*="bg-[#FFF4EB]"] { background-color: #3A2A16; }
+html.dark [class*="bg-[#F2F4F7]"] { background-color: var(--surface-2); }
+html.dark [class*="border-[#FEC84B]"] { border-color: #8A6A12; }
+html.dark [class*="border-[#FDA29B]"] { border-color: #8A2A2A; }
+
+/* Map: soften the bright tiles a little */
+html.dark .leaflet-tile-pane { filter: brightness(.85) contrast(1.05); }
