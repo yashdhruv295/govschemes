@@ -207,7 +207,7 @@ export default function AiSuggestions({ pending }) {
       </div>
 
       {lastRun && (
-        <p className={`rounded-xl p-3 text-sm ${lastRun.error ? "bg-warn-soft text-warn" : "bg-page text-muted"}`}>
+        <div className={`rounded-xl p-3 text-sm ${lastRun.error ? "bg-warn-soft text-warn" : "bg-page text-muted"}`}>
           <b>Last run:</b> {lastRun.at?.toDate ? lastRun.at.toDate().toLocaleString("en-IN") : "just now"}
           {" · "}{lastRun.trigger === "cron" ? "automatic" : "by admin"}
           {" · "}{lastRun.mode === "missing"
@@ -215,7 +215,17 @@ export default function AiSuggestions({ pending }) {
             : lastRun.mode === "search" ? "Google Search" : `official feeds${lastRun.checkedPosts !== undefined ? ` (${lastRun.checkedPosts} new posts checked)` : ""}`}
           {" · "}{lastRun.added || 0} added, {lastRun.skipped?.length || 0} skipped
           {lastRun.error && <><br />Problem: {lastRun.error}</>}
-        </p>
+          {lastRun.skipped?.length > 0 && (
+            <details className="mt-2">
+              <summary className="cursor-pointer font-semibold">Why were {lastRun.skipped.length} skipped?</summary>
+              <ul className="mt-1 list-disc pl-5">
+                {lastRun.skipped.slice(0, 12).map((x, i) => (
+                  <li key={i}><b>{x.name}</b>: {x.reason}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
       )}
 
       {msg && <p className={`rounded-xl p-3 text-sm font-semibold ${msg.type === "ok" ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"}`}>{msg.text}</p>}

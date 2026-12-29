@@ -146,7 +146,7 @@ const en = {
   "chat.title": "Scheme Mitra", "chat.sub": "Ask in English, Hindi or Marathi. Type or speak.",
   "chat.placeholder": "Type your question…", "chat.send": "Send",
   "chat.welcome": "Namaste! I can explain schemes in simple words and tell you which ones fit your family. What would you like to know?",
-  "chat.error": "Sorry, I couldn't answer right now. Please try again.", "chat.thinking": "Thinking…",
+  "chat.error": "Sorry, I couldn't answer right now. Please try again.", "chat.busy": "Scheme Mitra is very busy right now because many people are asking. Please wait a few seconds and press Try again.", "chat.retry": "Try again", "chat.thinking": "Thinking…",
   "chat.ex1": "Which scheme can help my daughter's education?", "chat.ex2": "What documents do I need for PM-KISAN?",
   "chat.ex3": "Is there a pension for my father?",
 
@@ -340,7 +340,7 @@ const hi = {
   "chat.title": "योजना मित्र", "chat.sub": "हिंदी, मराठी या अंग्रेज़ी में पूछें। लिखें या बोलें।",
   "chat.placeholder": "अपना सवाल लिखें…", "chat.send": "भेजें",
   "chat.welcome": "नमस्ते! मैं योजनाओं को आसान भाषा में समझा सकता हूँ और बता सकता हूँ कि कौन सी योजनाएँ आपके परिवार के लिए हैं। आप क्या जानना चाहते हैं?",
-  "chat.error": "माफ़ कीजिए, अभी जवाब नहीं दे पाया। फिर से कोशिश करें।", "chat.thinking": "सोच रहा हूँ…",
+  "chat.error": "माफ़ कीजिए, अभी जवाब नहीं दे पाया। फिर से कोशिश करें।", "chat.busy": "अभी बहुत लोग पूछ रहे हैं, इसलिए Scheme Mitra व्यस्त है। कुछ सेकंड रुककर \"फिर से कोशिश करें\" दबाएँ।", "chat.retry": "फिर से कोशिश करें", "chat.thinking": "सोच रहा हूँ…",
   "chat.ex1": "मेरी बेटी की पढ़ाई के लिए कौन सी योजना है?", "chat.ex2": "PM-KISAN के लिए कौन से दस्तावेज़ चाहिए?",
   "chat.ex3": "क्या मेरे पिता के लिए पेंशन योजना है?",
 
@@ -534,7 +534,7 @@ const mr = {
   "chat.title": "योजना मित्र", "chat.sub": "मराठी, हिंदी किंवा इंग्रजीत विचारा. लिहा किंवा बोला.",
   "chat.placeholder": "तुमचा प्रश्न लिहा…", "chat.send": "पाठवा",
   "chat.welcome": "नमस्कार! मी योजना सोप्या भाषेत समजावू शकतो आणि तुमच्या कुटुंबासाठी कोणत्या योजना आहेत ते सांगू शकतो. तुम्हाला काय जाणून घ्यायचे आहे?",
-  "chat.error": "माफ करा, आत्ता उत्तर देता आले नाही. पुन्हा प्रयत्न करा.", "chat.thinking": "विचार करत आहे…",
+  "chat.error": "माफ करा, आत्ता उत्तर देता आले नाही. पुन्हा प्रयत्न करा.", "chat.busy": "आत्ता खूप लोग विचारत आहेत, त्यामुळे Scheme Mitra व्यस्त आहे. काही सेकंद थांबा आणि \"पुन्हा प्रयत्न करा\" दाबा.", "chat.retry": "पुन्हा प्रयत्न करा", "chat.thinking": "विचार करत आहे…",
   "chat.ex1": "माझ्या मुलीच्या शिक्षणासाठी कोणती योजना आहे?", "chat.ex2": "PM-KISAN साठी कोणती कागदपत्रे लागतात?",
   "chat.ex3": "माझ्या वडिलांसाठी पेन्शन योजना आहे का?",
 

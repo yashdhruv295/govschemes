@@ -20,12 +20,13 @@ import { RULES_SPEC, SCHEME_SHAPE, callGemini, extractPrompt, normalise, parseJs
 import { findDuplicate } from "@/components/admin/scheme-utils";
 import { mergeSchemes } from "@/lib/scheme-source";
 import { SCHEME_CATEGORIES, STATES } from "@/lib/options";
-import { htmlToText, isOfficialUrl, parseRss } from "./feed-utils.js";
+import { htmlToText, isBotAllowedUrl, isOfficialUrl, parseRss } from "./feed-utils.js";
 
 export { isOfficialUrl };
 
 const SCHEME_CATEGORIES_SET = new Set(SCHEME_CATEGORIES);
-const MAX_NEW = 3; // at most 3 suggestions per run, so the admin can review them quickly
+const MAX_NEW = 3;
+const TIME_BUDGET = 48000; // stop opening new pages after ~48 s, so a run never hits Vercel's 60 s limit // at most 3 suggestions per run, so the admin can review them quickly
 const DAYS = 7;
 
 // PIB (Press Information Bureau, Govt of India) press releases.
@@ -69,6 +70,7 @@ async function loadKnown(db) {
 
 // ---------- Way 1: official RSS feeds (free) ----------
 async function candidatesFromFeeds(db, report) {
+  const started = Date.now();
   const feeds = (process.env.BOT_FEEDS || DEFAULT_FEEDS.join(",")).split(",").map((s) => s.trim()).filter(Boolean);
   const since = Date.now() - DAYS * 86400000;
   let posts = [];
@@ -109,7 +111,7 @@ Return ONLY JSON: {"picks":[{"i": <number>, "whatIsNew": "1 short sentence in si
 ${posts.map((p, i) => `${i}. ${p.title}`).join("\n")}` }] }],
       generationConfig: { temperature: 0, responseMimeType: "application/json" },
     },
-    { model },
+    { model, timeoutMs: 15000, deadlineMs: 20000 },
   );
   let picks = [];
   try {
@@ -123,17 +125,23 @@ ${posts.map((p, i) => `${i}. ${p.title}`).join("\n")}` }] }],
   posts.forEach((p) => batch.set(db.collection("botSeenLinks").doc(linkId(p.link)), { link: p.link, title: p.title, at: FieldValue.serverTimestamp() }));
   await batch.commit();
 
-  // Gemini calls 2..4: open each picked official page and fill our scheme format
+  // Open the picked official pages at the same time, then let Gemini fill our scheme format
+  const pickedPosts = picks.map((p) => posts[p.i]);
+  const pages = await Promise.allSettled(pickedPosts.map((post) => fetchText(post.link, 9000)));
   const out = [];
-  for (const pick of picks) {
-    const post = posts[pick.i];
+  for (let k = 0; k < pickedPosts.length; k++) {
+    const post = pickedPosts[k];
+    if (Date.now() - started > TIME_BUDGET) {
+      report.skipped.push({ name: post.title, reason: "Time limit reached, will try next run" });
+      continue;
+    }
     try {
-      const pageText = htmlToText(await fetchText(post.link));
+      if (pages[k].status === "rejected") throw pages[k].reason;
+      const pageText = htmlToText(pages[k].value);
       if (pageText.length < 300) throw new Error("page too short");
-      await sleep(1500); // stay inside the free-tier "requests per minute" limit
       const { text: answer } = await callGemini(
         { contents: [{ role: "user", parts: [{ text: extractPrompt(`${post.title}\n\n${pageText}`) + "\n\nWrite every text field in simple English, even if the source is in Hindi." }] }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } },
-        { model },
+        { model, timeoutMs: 15000, deadlineMs: Math.max(5000, TIME_BUDGET - (Date.now() - started)) },
       );
       const raw = parseJson(answer);
       if (!raw?.name) {
@@ -141,9 +149,10 @@ ${posts.map((p, i) => `${i}. ${p.title}`).join("\n")}` }] }],
         continue;
       }
       if (!isOfficialUrl(raw.officialLink)) raw.officialLink = post.link; // the PIB page itself is official
-      out.push({ raw, sourceUrl: post.link, whatIsNew: pick.whatIsNew || post.title });
+      out.push({ raw, sourceUrl: post.link, whatIsNew: picks[k].whatIsNew || post.title });
     } catch (err) {
-      report.skipped.push({ name: post.title, reason: `Could not read the page (${err.message})` });
+      const why = err?.busy ? "AI was busy, will try next run" : err?.name === "AbortError" ? "page took too long to open" : `Could not read the page (${err?.message})`;
+      report.skipped.push({ name: post.title, reason: why });
     }
   }
   return out;
@@ -187,19 +196,20 @@ ${RULES_SPEC}` }] }],
 // Gemini only names schemes + their official page. Every detail is then read from that official page,
 // so nothing comes from the AI's memory. If the page doesn't open, the scheme is skipped.
 async function candidatesMissing(db, report, { category, state, existing, knownNames }) {
+  const started = Date.now();
   const model = process.env.GEMINI_MODEL || undefined;
   const where = state ? `state schemes of ${state} (run by the ${state} government)` : "central government schemes (run by Government of India ministries)";
   const { text } = await callGemini(
     {
       contents: [{ role: "user", parts: [{ text:
-`List up to 6 CURRENTLY RUNNING Indian government welfare schemes in the category "${category}" that are ${where}.
+`List up to 8 CURRENTLY RUNNING Indian government welfare schemes in the category "${category}" that are ${where}.
 Only list schemes you are sure exist today and are open to citizens. Skip closed, merged or renamed schemes.
 Do NOT list any of these, we already have them: ${knownNames.join("; ")}.
-For each one give the official web page that describes it: it MUST be on a .gov.in or .nic.in website (ministry or state portal pages are best).
+For each one give the official web page that describes it: it MUST be on a .gov.in or .nic.in website of the ministry, department or state portal. Do NOT give myscheme.gov.in links.
 Return ONLY JSON: {"schemes":[{"name":"official scheme name","officialLink":"https://...gov.in/...","why":"1 short sentence: who it helps"}]}` }] }],
       generationConfig: { temperature: 0.2, responseMimeType: "application/json" },
     },
-    { model },
+    { model, timeoutMs: 15000, deadlineMs: 20000 },
   );
   let list = [];
   try {
@@ -213,8 +223,8 @@ Return ONLY JSON: {"schemes":[{"name":"official scheme name","officialLink":"htt
   for (const item of list) {
     const name = String(item?.name || "").trim();
     if (!name) continue;
-    if (!isOfficialUrl(item.officialLink)) {
-      report.skipped.push({ name, reason: "No official .gov.in / .nic.in link" });
+    if (!isBotAllowedUrl(item.officialLink)) {
+      report.skipped.push({ name, reason: /myscheme/i.test(item.officialLink || "") ? "Only a myScheme link (bots may not read myScheme)" : "No official .gov.in / .nic.in link" });
       continue;
     }
     const dup = findDuplicate("", name, existing, null);
@@ -226,15 +236,26 @@ Return ONLY JSON: {"schemes":[{"name":"official scheme name","officialLink":"htt
   }
   report.checkedPosts = fresh.length;
 
+  // Open up to 5 official pages AT THE SAME TIME (much faster than one by one)
+  const pages = await Promise.allSettled(fresh.slice(0, 5).map((item) => fetchText(item.officialLink, 9000)));
   const out = [];
-  for (const item of fresh.slice(0, MAX_NEW)) {
+  for (let i = 0; i < pages.length && out.length < MAX_NEW; i++) {
+    const item = fresh[i];
+    if (Date.now() - started > TIME_BUDGET) {
+      report.skipped.push({ name: item.name, reason: "Time limit reached, will try next run" });
+      continue;
+    }
+    if (pages[i].status === "rejected") {
+      const err = pages[i].reason;
+      report.skipped.push({ name: item.name, reason: err?.name === "AbortError" ? "Official page took too long to open" : `Official page did not open (${err?.message})` });
+      continue;
+    }
     try {
-      const pageText = htmlToText(await fetchText(item.officialLink, 10000));
+      const pageText = htmlToText(pages[i].value);
       if (pageText.length < 300) throw new Error("page has too little text");
-      await sleep(1500); // free-tier "requests per minute" limit
       const { text: answer } = await callGemini(
         { contents: [{ role: "user", parts: [{ text: extractPrompt(`Scheme: ${item.name}\n\n${pageText}`) + "\n\nWrite every text field in simple English." }] }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } },
-        { model },
+        { model, timeoutMs: 15000, deadlineMs: Math.max(5000, TIME_BUDGET - (Date.now() - started)) },
       );
       const raw = parseJson(answer);
       if (!raw?.name) {
@@ -249,8 +270,7 @@ Return ONLY JSON: {"schemes":[{"name":"official scheme name","officialLink":"htt
       }
       out.push({ raw, sourceUrl: item.officialLink, whatIsNew: `Missing from our website: ${item.why || item.name}`, kind: "missing" });
     } catch (err) {
-      const why = err.name === "AbortError" ? "official page took too long to open" : `official page did not open (${err.message})`;
-      report.skipped.push({ name: item.name, reason: why });
+      report.skipped.push({ name: item.name, reason: err.busy ? "AI was busy, will try next run" : `Could not read the page (${err.message})` });
     }
   }
   return out;
@@ -335,7 +355,9 @@ export async function runSchemeBot({ trigger = "cron", by = "", task = "auto", c
     report.error =
       mode === "search" && /search|ground|billing|quota|exhausted|not (available|supported)/.test(msg)
         ? `Google Search through Gemini is not available for this API key (it needs billing). Set BOT_SOURCE=feeds to use the free official-feed mode. Details: ${err.message}`
-        : /quota|exhausted|rate/.test(msg)
+        : err.busy
+          ? "The AI is busy right now (high demand on the free Gemini key). Nothing was lost; please try again in a few minutes."
+          : /quota|exhausted|rate/.test(msg)
           ? `Gemini free-tier limit reached for today. The bot will try again tomorrow. Details: ${err.message}`
           : err.message;
   }

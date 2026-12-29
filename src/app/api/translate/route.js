@@ -4,15 +4,14 @@
 // Keys stay on the server.
 
 import { verifyUser, rateLimited } from "@/lib/server/verify-user";
+import { callGemini } from "@/lib/server/gemini-scheme";
+
+export const maxDuration = 60;
 
 const LANG_NAMES = { hi: "Hindi", mr: "Marathi", en: "English" };
 
 // ---------------- Gemini ----------------
 async function translateWithGemini(texts, source, target) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY missing");
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-
   const prompt = `Translate each item of this JSON array from ${LANG_NAMES[source]} to ${LANG_NAMES[target]}.
 Use simple, everyday words that village and small-town families understand.
 Keep scheme names, numbers, ₹ amounts, dates, website names and abbreviations (PM-KISAN, CSC, OTP, PAN, BPL, SC, ST, OBC) as they are.
@@ -20,21 +19,17 @@ Return ONLY a JSON array of strings, same length and same order.
 
 ${JSON.stringify(texts)}`;
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({
+  const { text: raw } = await callGemini(
+    {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.1,
         responseMimeType: "application/json",
         responseSchema: { type: "ARRAY", items: { type: "STRING" } },
       },
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data?.error?.message || `Gemini ${res.status}`);
-  const raw = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
+    },
+    { timeoutMs: 20000, deadlineMs: 35000 },
+  );
   const out = JSON.parse(raw);
   if (!Array.isArray(out) || out.length !== texts.length) throw new Error("Gemini returned a wrong number of items");
   return out.map((x, i) => (typeof x === "string" && x.trim() ? x : texts[i]));

@@ -36,26 +36,45 @@ export default function ChatPage() {
     })),
   }), [perPerson, schemes]);
 
+  // Asks the server; if the AI is busy (high demand) it waits a few seconds and tries once more by itself
+  const ask = async (history) => {
+    const token = await getIdToken();
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ messages: history, lang, context }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return { reply: data.reply };
+      if (!(res.status === 503 || res.status === 429) || attempt === 2) return { error: data.error || `Error ${res.status}`, busy: res.status === 503 || res.status === 429 };
+      await new Promise((r) => setTimeout(r, 4000));
+    }
+  };
+
   const send = async (text) => {
     const question = (text ?? input).trim();
     if (!question || busy) return;
-    const next = [...messages, { role: "user", text: question }];
+    const next = [...messages.filter((m) => !m.retry), { role: "user", text: question }];
     setMessages(next);
     setInput("");
     setBusy(true);
     try {
-      const token = await getIdToken();
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ messages: next, lang, context }),
-      });
-      const data = await res.json();
-      setMessages([...next, { role: "model", text: res.ok ? data.reply : `${t("chat.error")} (${data.error || res.status})` }]);
+      const out = await ask(next);
+      if (out.reply) setMessages([...next, { role: "model", text: out.reply }]);
+      else setMessages([...next, { role: "model", text: out.busy ? t("chat.busy") : `${t("chat.error")} (${out.error})`, retry: question }]);
     } catch {
-      setMessages([...next, { role: "model", text: t("chat.error") }]);
+      setMessages([...next, { role: "model", text: t("chat.error"), retry: question }]);
     }
     setBusy(false);
+  };
+
+  // "Try again" on a failed answer: resend the same question
+  const retry = (question) => {
+    const withoutFailed = messages.filter((m) => !m.retry);
+    const last = withoutFailed[withoutFailed.length - 1];
+    setMessages(last?.role === "user" && last.text === question ? withoutFailed.slice(0, -1) : withoutFailed);
+    setTimeout(() => send(question), 0);
   };
 
   return (
@@ -71,7 +90,16 @@ export default function ChatPage() {
             ))}
           </div>
         )}
-        {messages.map((m, i) => <Bubble key={i} role={m.role} text={m.text} />)}
+        {messages.map((m, i) => (
+          <div key={i} className="flex flex-col gap-1.5">
+            <Bubble role={m.role} text={m.text} />
+            {m.retry && (
+              <button type="button" className="btn self-start text-sm" disabled={busy} onClick={() => retry(m.retry)}>
+                <Icon name="refresh" size={16} /> {t("chat.retry")}
+              </button>
+            )}
+          </div>
+        ))}
         {busy && <p className="text-sm text-muted">{t("chat.thinking")}</p>}
         <div ref={endRef} />
       </section>

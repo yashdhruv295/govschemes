@@ -14,7 +14,7 @@ export const preferredRegion = "bom1"; // run in Mumbai: Indian government sites
 export async function POST(request) {
   const user = await verifyUser(request);
   if (!user) return Response.json({ error: "Please log in." }, { status: 401 });
-  if (rateLimited(`bot-${user.uid}`, 2)) return Response.json({ error: "Please wait a minute before running again." }, { status: 429 });
+  if (rateLimited(`bot-${user.uid}`, 3)) return Response.json({ error: "The bot was just run a few times. Please wait about a minute, then try again (this protects the free AI limit)." }, { status: 429 });
   try {
     if (!(await isAdminUid(user.uid))) return Response.json({ error: "Only admins can run the bot." }, { status: 403 });
     const body = await request.json().catch(() => ({}));

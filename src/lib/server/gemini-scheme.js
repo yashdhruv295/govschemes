@@ -96,18 +96,76 @@ export function normalise(raw) {
   };
 }
 
-export async function callGemini(body, { model: forceModel } = {}) {
+// ---------------------------------------------------------------------------
+// callGemini: ONE safe way to call Gemini, used by chat, translate, Fill with AI and the bot.
+// Why: on the free tier Google often answers "503 model overloaded" or "429 too many requests"
+// when many people use it at once. Instead of failing at once we:
+//   1. retry the same model a few times, waiting a little longer each time (1s, 2.5s…)
+//   2. then try the backup models in GEMINI_FALLBACK_MODELS (comma separated)
+//   3. stop each request after `timeoutMs`, and stop everything after `deadlineMs`,
+//      so the page never hangs and Vercel's time limit is never hit.
+// If everything fails, the error has busy=true, so pages can show "AI is busy, try again".
+// ---------------------------------------------------------------------------
+const RETRY_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function modelList(forceModel) {
+  const first = forceModel || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const backups = (process.env.GEMINI_FALLBACK_MODELS ?? "gemini-2.5-flash-lite").split(",").map((m) => m.trim()).filter(Boolean);
+  return [...new Set([first, ...backups])];
+}
+
+export async function callGemini(body, { model: forceModel, timeoutMs = 25000, deadlineMs = 45000, tries = 3 } = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw Object.assign(new Error("GEMINI_API_KEY is missing in .env.local"), { status: 500 });
-  const model = forceModel || process.env.GEMINI_SEARCH_MODEL || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify(body),
+  // Google Search needs a model that supports it, so search calls keep their own model and get no backups
+  const usesSearch = Array.isArray(body?.tools) && body.tools.some((t) => t.google_search);
+  const models = usesSearch ? [forceModel || process.env.GEMINI_SEARCH_MODEL || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"] : modelList(forceModel);
+  const started = Date.now();
+  let lastErr = null;
+
+  for (const model of models) {
+    for (let attempt = 1; attempt <= tries; attempt++) {
+      const left = deadlineMs - (Date.now() - started);
+      if (left < 3000) break;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), Math.min(timeoutMs, left));
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify(body),
+          signal: ctrl.signal,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const candidate = data.candidates?.[0] || {};
+          const text = (candidate.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
+          return { text, grounding: candidate.groundingMetadata, model };
+        }
+        const msg = data?.error?.message || `Gemini ${res.status}`;
+        lastErr = Object.assign(new Error(msg), { status: res.status });
+        if (res.status === 404 || res.status === 400 && /model/i.test(msg)) break; // model not available -> next model
+        if (!RETRY_STATUS.has(res.status)) throw lastErr; // real error (bad key, bad request): don't retry
+        if (res.status === 429 && /per day|daily|PerDay/i.test(msg)) break; // daily quota of this model is used up
+        // Google sometimes says how long to wait, e.g. "retryDelay": "7s"
+        const hint = data?.error?.details?.find?.((d) => d.retryDelay)?.retryDelay;
+        const hintMs = hint ? parseFloat(hint) * 1000 : 0;
+        const backoff = Math.min(hintMs || 1000 * 2.5 ** (attempt - 1), 8000) + Math.random() * 400;
+        if (attempt < tries) await wait(Math.min(backoff, Math.max(0, deadlineMs - (Date.now() - started) - 3000)));
+      } catch (err) {
+        if (err === lastErr && !RETRY_STATUS.has(err.status)) throw err;
+        lastErr = err.name === "AbortError" ? Object.assign(new Error("Gemini took too long to answer"), { status: 504 }) : err;
+        if (attempt < tries) await wait(800 * attempt);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+  const busy = !lastErr || RETRY_STATUS.has(lastErr.status) || lastErr.status === 404;
+  throw Object.assign(new Error(busy ? "The AI is busy right now (too many people are using it). Please try again in a minute." : lastErr.message), {
+    status: busy ? 503 : lastErr.status || 502,
+    busy,
+    detail: lastErr?.message,
   });
-  const data = await res.json();
-  if (!res.ok) throw Object.assign(new Error(data?.error?.message || `Gemini ${res.status}`), { status: res.status });
-  const candidate = data.candidates?.[0] || {};
-  const text = (candidate.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
-  return { text, grounding: candidate.groundingMetadata };
 }

@@ -1,6 +1,9 @@
 // POST /api/chat  ->  Scheme Mitra (Gemini). The GEMINI_API_KEY stays on the server.
 
 import { verifyUser, rateLimited } from "@/lib/server/verify-user";
+import { callGemini } from "@/lib/server/gemini-scheme";
+
+export const maxDuration = 60;
 
 const LANG_NAMES = { en: "English", hi: "Hindi", mr: "Marathi" };
 
@@ -9,9 +12,6 @@ export async function POST(request) {
   if (!user) return Response.json({ error: "Please log in." }, { status: 401 });
   if (rateLimited(user.uid, 20)) return Response.json({ error: "Too many messages. Wait a minute." }, { status: 429 });
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return Response.json({ error: "GEMINI_API_KEY is missing in .env.local" }, { status: 500 });
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
   let body;
   try {
@@ -44,24 +44,11 @@ SCHEMES (JSON): ${JSON.stringify(context.schemes || []).slice(0, 24000)}`;
   };
 
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      console.error("Gemini error:", data?.error?.message);
-      return Response.json({ error: data?.error?.message || "AI error" }, { status: 502 });
-    }
-    const text = (data.candidates?.[0]?.content?.parts || [])
-      .filter((p) => !p.thought)
-      .map((p) => p.text || "")
-      .join("")
-      .trim();
-    return Response.json({ reply: text || "…" });
+    // Retries + backup model + time limit are inside callGemini
+    const { text } = await callGemini(payload, { timeoutMs: 20000, deadlineMs: 40000 });
+    return Response.json({ reply: text.trim() || "…" });
   } catch (err) {
-    console.error(err);
-    return Response.json({ error: "Could not reach Gemini" }, { status: 502 });
+    console.error("Chat AI error:", err.detail || err.message);
+    return Response.json({ error: err.message, busy: !!err.busy }, { status: err.busy ? 503 : err.status || 502 });
   }
 }

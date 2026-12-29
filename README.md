@@ -232,3 +232,12 @@ Setup
 - `feeds` mode uses about 4 Gemini requests per run, so it fits in the free tier. If a limit is hit, the run report in the admin panel says so.
 
 Files: `src/lib/server/scheme-bot.js`, `src/lib/server/firebase-admin.js`, `src/app/api/cron/scheme-bot/route.js`, `src/app/api/scheme-bot/run/route.js`, `src/components/admin/AiSuggestions.js`.
+
+## When many people use the AI at once
+
+All Gemini calls (chat, translate, Fill with AI, the bot) go through `callGemini` in `src/lib/server/gemini-scheme.js`:
+- **Retries**: if Google answers "busy" (503) or "too many requests" (429), it waits 1 s, then 2.5 s, and tries again.
+- **Backup model**: if the main model keeps failing or its daily limit is used up, it tries `GEMINI_FALLBACK_MODELS`.
+- **Time limits**: every request stops after about 20 s, so pages never hang and Vercel's 60 s limit is never hit.
+- **Clear message**: if everything is busy, users see "The AI is busy, try again" with a **Try again** button, instead of a crash. The chat also retries once by itself.
+- **Bot**: opens official pages in parallel, stops at about 48 s, and lists the reason for every skipped scheme in the admin panel. It never reads myscheme.gov.in, because its Terms of Use do not allow bots.

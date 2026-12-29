@@ -2,6 +2,16 @@
 
 const OFFICIAL = /(^|\.)(gov\.in|nic\.in)$/i;
 
+// myScheme's Terms of Use do not allow bots/scrapers to read its pages, so the bot never opens them
+const NO_BOT = /(^|\.)myscheme\.gov\.in$/i;
+export function isBotAllowedUrl(url) {
+  try {
+    return isOfficialUrl(url) && !NO_BOT.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function isOfficialUrl(url) {
   try {
     const u = new URL(url);
