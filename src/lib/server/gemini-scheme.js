@@ -42,15 +42,22 @@ export const SCHEME_SHAPE = `{
   "rules": { ... }
 }`;
 
-/** Prompt that turns official text about ONE scheme into our JSON format ("Fill with AI" + the bot). */
-export function extractPrompt(text) {
-  return `Read this official information about an Indian government scheme and convert it to ONE JSON object in this shape:
+/** Instructions that turn official information about ONE scheme into our JSON format. */
+export function extractInstructions(what = "this official information") {
+  return `Read ${what} about an Indian government scheme and convert it to ONE JSON object in this shape:
 ${SCHEME_SHAPE}
 
 ${RULES_SPEC}
 
-Use only facts from the text. If the text is not about a scheme that citizens can benefit from or apply for,
-return {"name": null}. Return ONLY the JSON object.
+Use only facts from the source. Do NOT add facts from your own memory.
+If the source is not about a scheme that citizens can benefit from or apply for, return {"name": null}.
+Write every text field in simple English, even if the source is in Hindi or another language.
+Return ONLY the JSON object.`;
+}
+
+/** Prompt that turns official text about ONE scheme into our JSON format ("Fill with AI" + the bot). */
+export function extractPrompt(text) {
+  return `${extractInstructions("this official text")}
 
 TEXT:
 ${String(text).slice(0, 20000)}`;
@@ -141,7 +148,7 @@ export async function callGemini(body, { model: forceModel, timeoutMs = 25000, d
         if (res.ok) {
           const candidate = data.candidates?.[0] || {};
           const text = (candidate.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
-          return { text, grounding: candidate.groundingMetadata, model };
+          return { text, grounding: candidate.groundingMetadata, urlMeta: candidate.urlContextMetadata || candidate.url_context_metadata, model };
         }
         const msg = data?.error?.message || `Gemini ${res.status}`;
         lastErr = Object.assign(new Error(msg), { status: res.status });

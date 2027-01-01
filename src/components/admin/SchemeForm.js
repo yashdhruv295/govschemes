@@ -99,7 +99,7 @@ export default function SchemeForm({ initial, existing, onSave, onCancel, onEdit
       <section className="flex flex-col gap-2 rounded-xl bg-brand-soft p-4">
         <span className="font-semibold">Fill with AI (optional)</span>
         <p className="text-sm text-muted">Open the scheme&apos;s official page, select all text (Ctrl + A), copy, paste here and click Fill. Then check every field.</p>
-        <textarea className="input min-h-24 py-2 text-sm" value={aiText} onChange={(e) => setAiText(e.target.value)} placeholder="Paste official scheme text here…" />
+        <textarea className="input min-h-24 py-2 text-sm" value={aiText} onChange={(e) => setAiText(e.target.value)} placeholder="Paste official scheme text, or just an official .gov.in / .nic.in link (web page or PDF)…" />
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" className="btn" onClick={fillWithAi} disabled={aiBusy || !aiText.trim()}>{aiBusy ? "Reading…" : "Fill with AI"}</button>
           {aiMsg && <span className="text-sm">{aiMsg}</span>}

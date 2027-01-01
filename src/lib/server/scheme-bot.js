@@ -10,23 +10,27 @@
 //   3. Skips schemes we already have (same duplicate check as the admin form) and ones the admin
 //      already approved or rejected before.
 //   4. Saves the rest in Firestore "schemeSuggestions" with status "pending".
+//      If an official page could not be read, the scheme is still saved as an "idea" (needsDetails: true)
+//      with the reason, so the admin can paste a better link or a PDF instead of losing it.
 //   5. Writes a short report in "botRuns".
 // Nothing goes live here. A scheme is shown to users only after the admin presses Approve.
 
 import { createHash } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "./firebase-admin";
-import { RULES_SPEC, SCHEME_SHAPE, callGemini, extractPrompt, normalise, parseJson } from "./gemini-scheme";
+import { RULES_SPEC, SCHEME_SHAPE, callGemini, normalise, parseJson } from "./gemini-scheme";
+import { readOfficialPage } from "./read-page.js";
 import { findDuplicate } from "@/components/admin/scheme-utils";
 import { mergeSchemes } from "@/lib/scheme-source";
 import { SCHEME_CATEGORIES, STATES } from "@/lib/options";
-import { htmlToText, isBotAllowedUrl, isOfficialUrl, parseRss } from "./feed-utils.js";
+import { isBotAllowedUrl, isOfficialUrl, parseRss } from "./feed-utils.js";
 
 export { isOfficialUrl };
 
 const SCHEME_CATEGORIES_SET = new Set(SCHEME_CATEGORIES);
-const MAX_NEW = 3;
-const TIME_BUDGET = 48000; // stop opening new pages after ~48 s, so a run never hits Vercel's 60 s limit // at most 3 suggestions per run, so the admin can review them quickly
+const MAX_NEW = 3; // at most 3 fully-read suggestions per run, so the admin can review them quickly
+const MAX_IDEAS = 5; // schemes whose page could not be read are saved as "ideas" (name + link), not thrown away
+const TIME_BUDGET = 50000; // stop after ~50 s, so a run never hits Vercel's 60 s limit
 const DAYS = 7;
 
 // PIB (Press Information Bureau, Govt of India) press releases.
@@ -38,7 +42,6 @@ const SCHEME_WORDS = /(yojana|yojna|scheme|abhiyan|mission|scholarship|pension|s
 
 const today = () => new Date().toISOString().slice(0, 10);
 const linkId = (url) => createHash("sha1").update(url).digest("hex").slice(0, 24);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function fetchText(url, timeoutMs = 12000) {
   const ctrl = new AbortController();
@@ -94,9 +97,12 @@ async function candidatesFromFeeds(db, report) {
   });
   const seenRefs = posts.map((p) => db.collection("botSeenLinks").doc(linkId(p.link)));
   const seen = seenRefs.length ? await db.getAll(...seenRefs) : [];
-  posts = posts.filter((_, i) => !seen[i]?.exists).slice(0, 12);
+  posts = posts.filter((_, i) => !seen[i]?.exists).slice(0, 25);
   report.checkedPosts = posts.length;
-  if (!posts.length) return [];
+  if (!posts.length) {
+    report.note = `No new press release in the last ${DAYS} days talked about a scheme (or all of them were already checked). This is normal.`;
+    return [];
+  }
 
   const model = process.env.GEMINI_MODEL || undefined; // plain model, no search needed
   // Gemini call 1: which titles announce a NEW or CHANGED scheme for citizens?
@@ -125,36 +131,30 @@ ${posts.map((p, i) => `${i}. ${p.title}`).join("\n")}` }] }],
   posts.forEach((p) => batch.set(db.collection("botSeenLinks").doc(linkId(p.link)), { link: p.link, title: p.title, at: FieldValue.serverTimestamp() }));
   await batch.commit();
 
-  // Open the picked official pages at the same time, then let Gemini fill our scheme format
-  const pickedPosts = picks.map((p) => posts[p.i]);
-  const pages = await Promise.allSettled(pickedPosts.map((post) => fetchText(post.link, 9000)));
-  const out = [];
-  for (let k = 0; k < pickedPosts.length; k++) {
-    const post = pickedPosts[k];
-    if (Date.now() - started > TIME_BUDGET) {
-      report.skipped.push({ name: post.title, reason: "Time limit reached, will try next run" });
-      continue;
-    }
-    try {
-      if (pages[k].status === "rejected") throw pages[k].reason;
-      const pageText = htmlToText(pages[k].value);
-      if (pageText.length < 300) throw new Error("page too short");
-      const { text: answer } = await callGemini(
-        { contents: [{ role: "user", parts: [{ text: extractPrompt(`${post.title}\n\n${pageText}`) + "\n\nWrite every text field in simple English, even if the source is in Hindi." }] }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } },
-        { model, timeoutMs: 15000, deadlineMs: Math.max(5000, TIME_BUDGET - (Date.now() - started)) },
-      );
-      const raw = parseJson(answer);
-      if (!raw?.name) {
-        report.skipped.push({ name: post.title, reason: "Not about a citizen scheme" });
-        continue;
-      }
-      if (!isOfficialUrl(raw.officialLink)) raw.officialLink = post.link; // the PIB page itself is official
-      out.push({ raw, sourceUrl: post.link, whatIsNew: picks[k].whatIsNew || post.title });
-    } catch (err) {
-      const why = err?.busy ? "AI was busy, will try next run" : err?.name === "AbortError" ? "page took too long to open" : `Could not read the page (${err?.message})`;
-      report.skipped.push({ name: post.title, reason: why });
-    }
+  if (!picks.length) {
+    report.note = `None of the ${posts.length} new press releases announced a new or changed citizen scheme. This is normal: new schemes are not announced every week.`;
+    return [];
   }
+
+  // Read the picked official pages AT THE SAME TIME (Google opens them for Gemini, our server is the backup)
+  const pickedPosts = picks.map((p) => posts[p.i]);
+  const deadlineMs = Math.max(8000, TIME_BUDGET - (Date.now() - started) - 2000);
+  const pages = await Promise.allSettled(pickedPosts.map((post) => readOfficialPage(post.link, { deadlineMs })));
+  const out = [];
+  pages.forEach((r, k) => {
+    const post = pickedPosts[k];
+    const whatIsNew = picks[k].whatIsNew || post.title;
+    if (r.status === "fulfilled") {
+      const raw = r.value.raw;
+      if (!isOfficialUrl(raw.officialLink)) raw.officialLink = post.link; // the PIB page itself is official
+      out.push({ raw, sourceUrl: post.link, whatIsNew, via: r.value.via });
+    } else if (r.reason?.notScheme) {
+      report.skipped.push({ name: post.title, reason: "Not about a citizen scheme" });
+    } else {
+      // Don't lose it: save as an idea the admin can open himself
+      out.push({ idea: true, name: post.title, link: post.link, whatIsNew, reason: r.reason?.reason || r.reason?.message });
+    }
+  });
   return out;
 }
 
@@ -193,8 +193,8 @@ ${RULES_SPEC}` }] }],
 
 
 // ---------- Way 3: schemes that already run but are MISSING from our website (free) ----------
-// Gemini only names schemes + their official page. Every detail is then read from that official page,
-// so nothing comes from the AI's memory. If the page doesn't open, the scheme is skipped.
+// Gemini only NAMES schemes + their official website. Every detail is then read from that official page,
+// so nothing comes from the AI's memory. Schemes whose page can't be read are saved as "ideas".
 async function candidatesMissing(db, report, { category, state, existing, knownNames }) {
   const started = Date.now();
   const model = process.env.GEMINI_MODEL || undefined;
@@ -202,10 +202,12 @@ async function candidatesMissing(db, report, { category, state, existing, knownN
   const { text } = await callGemini(
     {
       contents: [{ role: "user", parts: [{ text:
-`List up to 8 CURRENTLY RUNNING Indian government welfare schemes in the category "${category}" that are ${where}.
-Only list schemes you are sure exist today and are open to citizens. Skip closed, merged or renamed schemes.
+`List up to 10 CURRENTLY RUNNING Indian government welfare schemes in the category "${category}" that are ${where}.
+Only list schemes you are sure exist today and are open to citizens. Skip closed, merged or renamed schemes (give the NEW name).
 Do NOT list any of these, we already have them: ${knownNames.join("; ")}.
-For each one give the official web page that describes it: it MUST be on a .gov.in or .nic.in website of the ministry, department or state portal. Do NOT give myscheme.gov.in links.
+For each one give its official website on a .gov.in or .nic.in domain.
+- Prefer the scheme's OWN portal home page (for example https://pmkisan.gov.in/) or the ministry's main scheme page,
+  because deep links to old pages often break. Do NOT give myscheme.gov.in links. Never make up a link.
 Return ONLY JSON: {"schemes":[{"name":"official scheme name","officialLink":"https://...gov.in/...","why":"1 short sentence: who it helps"}]}` }] }],
       generationConfig: { temperature: 0.2, responseMimeType: "application/json" },
     },
@@ -220,60 +222,100 @@ Return ONLY JSON: {"schemes":[{"name":"official scheme name","officialLink":"htt
 
   // Drop names we already have BEFORE opening any page (saves time and free requests)
   const fresh = [];
+  const seenNames = new Set();
   for (const item of list) {
     const name = String(item?.name || "").trim();
-    if (!name) continue;
-    if (!isBotAllowedUrl(item.officialLink)) {
-      report.skipped.push({ name, reason: /myscheme/i.test(item.officialLink || "") ? "Only a myScheme link (bots may not read myScheme)" : "No official .gov.in / .nic.in link" });
-      continue;
-    }
+    if (!name || seenNames.has(name.toLowerCase())) continue;
+    seenNames.add(name.toLowerCase());
     const dup = findDuplicate("", name, existing, null);
     if (dup?.type === "exact") {
       report.skipped.push({ name, reason: dup.scheme.status ? `already ${dup.scheme.status} in AI suggestions` : "already on the website" });
       continue;
     }
-    fresh.push(item);
+    fresh.push({ ...item, name, officialLink: isBotAllowedUrl(item.officialLink) ? item.officialLink : "" });
   }
   report.checkedPosts = fresh.length;
+  if (!fresh.length) {
+    if (!list.length) report.note = "The AI did not name any scheme this time. Try another category or level.";
+    return [];
+  }
 
-  // Open up to 5 official pages AT THE SAME TIME (much faster than one by one)
-  const pages = await Promise.allSettled(fresh.slice(0, 5).map((item) => fetchText(item.officialLink, 9000)));
+  // Read up to 3 official pages AT THE SAME TIME, the rest are saved as ideas
+  const toRead = fresh.filter((x) => x.officialLink).slice(0, MAX_NEW);
+  const deadlineMs = Math.max(8000, TIME_BUDGET - (Date.now() - started) - 2000);
+  const pages = await Promise.allSettled(toRead.map((item) => readOfficialPage(item.officialLink, { hint: item.name, deadlineMs })));
   const out = [];
-  for (let i = 0; i < pages.length && out.length < MAX_NEW; i++) {
-    const item = fresh[i];
-    if (Date.now() - started > TIME_BUDGET) {
-      report.skipped.push({ name: item.name, reason: "Time limit reached, will try next run" });
-      continue;
-    }
-    if (pages[i].status === "rejected") {
-      const err = pages[i].reason;
-      report.skipped.push({ name: item.name, reason: err?.name === "AbortError" ? "Official page took too long to open" : `Official page did not open (${err?.message})` });
-      continue;
-    }
-    try {
-      const pageText = htmlToText(pages[i].value);
-      if (pageText.length < 300) throw new Error("page has too little text");
-      const { text: answer } = await callGemini(
-        { contents: [{ role: "user", parts: [{ text: extractPrompt(`Scheme: ${item.name}\n\n${pageText}`) + "\n\nWrite every text field in simple English." }] }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } },
-        { model, timeoutMs: 15000, deadlineMs: Math.max(5000, TIME_BUDGET - (Date.now() - started)) },
-      );
-      const raw = parseJson(answer);
-      if (!raw?.name) {
-        report.skipped.push({ name: item.name, reason: "Official page did not describe this scheme" });
-        continue;
-      }
+  const why = (item) => `Missing from our website: ${item.why || item.name}`;
+  pages.forEach((r, i) => {
+    const item = toRead[i];
+    if (r.status === "fulfilled") {
+      const raw = r.value.raw;
       if (!isOfficialUrl(raw.officialLink)) raw.officialLink = item.officialLink;
       if (!SCHEME_CATEGORIES_SET.has(raw.category)) raw.category = category;
       if (state) {
         raw.level = "state";
         raw.state = state;
       }
-      out.push({ raw, sourceUrl: item.officialLink, whatIsNew: `Missing from our website: ${item.why || item.name}`, kind: "missing" });
-    } catch (err) {
-      report.skipped.push({ name: item.name, reason: err.busy ? "AI was busy, will try next run" : `Could not read the page (${err.message})` });
+      out.push({ raw, sourceUrl: item.officialLink, whatIsNew: why(item), kind: "missing", via: r.value.via });
+    } else {
+      out.push({ idea: true, name: item.name, link: item.officialLink, whatIsNew: why(item), reason: r.reason?.reason || r.reason?.message, kind: "missing" });
     }
+  });
+  for (const item of fresh.filter((x) => !toRead.includes(x))) {
+    out.push({
+      idea: true,
+      name: item.name,
+      link: item.officialLink,
+      whatIsNew: why(item),
+      reason: item.officialLink ? "Not read yet (to stay inside the time limit). Press \"Read details\"." : "The AI gave no official .gov.in / .nic.in link. Paste one.",
+      kind: "missing",
+    });
   }
   return out;
+}
+
+// A scheme the bot found but could not read yet: saved with name + link + the reason,
+// so the admin can press "Read details", paste a better link / PDF, or reject it.
+async function saveIdea(db, c, { existing, report, trigger, mode, runId, category, state }) {
+  if (report.ideas >= MAX_IDEAS) return;
+  const scheme = normalise({
+    name: c.name,
+    officialLink: c.link || "",
+    level: state && c.kind === "missing" ? "state" : "central",
+    state: c.kind === "missing" ? state || null : null,
+    category: c.kind === "missing" ? category : "",
+    description: String(c.whatIsNew || "").replace(/^Missing from our website: /, ""),
+  });
+  if (!scheme) return;
+  scheme.isActive = false; // not complete yet
+  const dup = findDuplicate(scheme.id, scheme.name, existing, null);
+  if (dup?.type === "exact") {
+    report.skipped.push({ name: scheme.name, reason: dup.scheme.status ? `already ${dup.scheme.status} in AI suggestions` : "already on the website" });
+    return;
+  }
+  const ref = db.collection("schemeSuggestions").doc(scheme.id);
+  if ((await ref.get()).exists) {
+    report.skipped.push({ name: scheme.name, reason: "already suggested before" });
+    return;
+  }
+  await ref.set({
+    status: "pending",
+    needsDetails: true,
+    readError: String(c.reason || "Could not read the page").slice(0, 300),
+    scheme,
+    whatIsNew: String(c.whatIsNew || "").trim().slice(0, 300),
+    sourceUrl: isOfficialUrl(c.link) ? c.link : "",
+    sources: [],
+    similarTo: dup?.type === "similar" ? { id: dup.scheme.id, name: dup.scheme.name } : null,
+    kind: c.kind || "news",
+    trigger,
+    mode,
+    runId,
+    foundAt: FieldValue.serverTimestamp(),
+  });
+  existing.push({ id: scheme.id, name: scheme.name, status: "pending" });
+  report.ideas += 1;
+  report.ideaNames.push(scheme.name);
 }
 
 /**
@@ -295,7 +337,7 @@ export async function runSchemeBot({ trigger = "cron", by = "", task = "auto", c
     if (state && !STATES.includes(state)) state = "";
   }
   const mode = task === "missing" ? "missing" : process.env.BOT_SOURCE === "search" ? "search" : "feeds";
-  const report = { trigger, by, task, mode, category: task === "missing" ? category : null, state: task === "missing" ? state || "Central" : null, found: 0, added: 0, addedNames: [], skipped: [], error: null };
+  const report = { trigger, by, task, mode, category: task === "missing" ? category : null, state: task === "missing" ? state || "Central" : null, found: 0, added: 0, addedNames: [], ideas: 0, ideaNames: [], skipped: [], note: "", error: null };
 
   try {
     const { schemes, suggestions } = await loadKnown(db);
@@ -310,7 +352,14 @@ export async function runSchemeBot({ trigger = "cron", by = "", task = "auto", c
           : await candidatesFromFeeds(db, report);
     report.found = candidates.length;
 
+    // ideas come after the fully-read schemes
+    candidates.sort((a, b) => Number(!!a.idea) - Number(!!b.idea));
+
     for (const c of candidates) {
+      if (c.idea) {
+        await saveIdea(db, c, { existing, report, trigger, mode, runId: runRef.id, category, state });
+        continue;
+      }
       if (report.added >= MAX_NEW) break;
       const scheme = normalise(c.raw);
       const name = scheme?.name || c.raw?.name || "(no name)";
@@ -340,6 +389,8 @@ export async function runSchemeBot({ trigger = "cron", by = "", task = "auto", c
         sources: c.sources || [],
         similarTo: dup?.type === "similar" ? { id: dup.scheme.id, name: dup.scheme.name } : null,
         kind: c.kind || "news",
+        needsDetails: false,
+        readVia: c.via || null,
         trigger,
         mode,
         runId: runRef.id,

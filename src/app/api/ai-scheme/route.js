@@ -1,10 +1,14 @@
 // POST /api/ai-scheme
 //   { mode: "search", query, state }  -> Gemini + Google Search finds matching schemes on the web
 //   { mode: "extract", text }         -> Gemini turns pasted official text into one scheme (for the admin panel)
+//                                        If the text is just an official .gov.in / .nic.in link, the page (or PDF) is read instead.
 // Both return schemes in the SAME format as data/schemes.json, so the eligibility engine can check them.
 
 import { verifyUser, rateLimited } from "@/lib/server/verify-user";
 import { RULES_SPEC, SCHEME_SHAPE, callGemini, extractPrompt, normalise, parseJson } from "@/lib/server/gemini-scheme";
+import { readOfficialPage } from "@/lib/server/read-page";
+
+export const maxDuration = 60;
 
 export async function POST(request) {
   const user = await verifyUser(request);
@@ -16,6 +20,18 @@ export async function POST(request) {
   try {
     if (mode === "extract") {
       if (!text.trim()) return Response.json({ error: "Paste the scheme text first." }, { status: 400 });
+      const onlyLink = text.trim().match(/^https?:\/\/\S+$/);
+      if (onlyLink) {
+        try {
+          const { raw } = await readOfficialPage(onlyLink[0], { deadlineMs: 50000 });
+          if (!raw.officialLink) raw.officialLink = onlyLink[0];
+          const scheme = normalise(raw);
+          if (!scheme) return Response.json({ error: "Could not read a scheme from this page." }, { status: 422 });
+          return Response.json({ scheme });
+        } catch (err) {
+          return Response.json({ error: `Could not read the link: ${err.reason || err.message}` }, { status: err.busy ? 503 : 422 });
+        }
+      }
       const { text: answer } = await callGemini({
         contents: [{ role: "user", parts: [{ text: extractPrompt(text) }] }],
         generationConfig: { temperature: 0.1, responseMimeType: "application/json" },

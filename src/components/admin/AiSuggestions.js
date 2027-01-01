@@ -5,6 +5,9 @@
 // Approve  -> the scheme is saved in "schemes" and users see it at once (with a "New" badge).
 // Edit     -> open the normal scheme form first, then approve.
 // Reject   -> stays in the list as "rejected" so the bot never suggests it again.
+// "Idea" cards (needsDetails): the bot knows the name + link but could not read the official page yet.
+//   "Read details" tries again (you can paste a better link or upload the scheme's PDF first).
+// "Add from official link or PDF": the most reliable way - you give the page, AI fills everything.
 
 import { useEffect, useState } from "react";
 import { collection, doc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, writeBatch, updateDoc } from "firebase/firestore";
@@ -51,6 +54,10 @@ export default function AiSuggestions({ pending }) {
   const [running, setRunning] = useState(""); // "" | "news" | "missing"
   const [category, setCategory] = useState("farmers");
   const [level, setLevel] = useState(""); // "" = central, else a state name
+  const [addUrl, setAddUrl] = useState("");
+  const [addFile, setAddFile] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const [links, setLinks] = useState({}); // better links typed on idea cards, by suggestion id
 
   useEffect(() => {
     const q = query(collection(db(), "botRuns"), orderBy("at", "desc"), limit(1));
@@ -71,16 +78,71 @@ export default function AiSuggestions({ pending }) {
       if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
       if (data.error) throw new Error(data.error);
       const what = task === "missing" ? `missing ${en(`scat.${category}`)} schemes (${level || "Central"})` : "new announcements";
+      const parts = [];
+      if (data.added) parts.push(`${data.added} fully read`);
+      if (data.ideas) parts.push(`${data.ideas} idea${data.ideas > 1 ? "s" : ""} whose page could not be read yet (press "Read details" on them)`);
       setMsg({
         type: "ok",
-        text: data.added
-          ? `Bot found ${data.added} ${what}. Please check them below.`
-          : `Bot finished. Nothing new found for ${what} (${data.skipped?.length || 0} skipped: already on the website, already suggested, or the official page did not open).`,
+        text: parts.length
+          ? `Bot found ${what}: ${parts.join(", ")}. Please check them below.`
+          : `Bot finished. Nothing new for ${what}. ${data.note || `${data.skipped?.length || 0} skipped – see "Why were they skipped?" below.`}`,
       });
     } catch (err) {
       setMsg({ type: "bad", text: err.message });
     }
     setRunning("");
+  };
+
+  const callRead = async (body) => {
+    const token = await getIdToken();
+    const res = await fetch("/api/scheme-bot/read", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+    return data;
+  };
+
+  const fileToBase64 = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = () => reject(new Error("Could not open the file"));
+      reader.readAsDataURL(file);
+    });
+
+  // "Read details" on an idea card (optionally with a better link the admin pasted)
+  const readDetails = async (sugg, file) => {
+    setBusyId(sugg.id);
+    setMsg(null);
+    try {
+      const url = (links[sugg.id] || "").trim();
+      const body = file ? { suggestionId: sugg.id, pdfBase64: await fileToBase64(file), fileName: file.name } : { suggestionId: sugg.id, ...(url ? { url } : {}) };
+      const data = await callRead(body);
+      setMsg({ type: "ok", text: `Details of "${data.name}" were read. Please check them, then approve.` });
+    } catch (err) {
+      setMsg({ type: "bad", text: err.message });
+    }
+    setBusyId("");
+  };
+
+  // "Add from official link or PDF"
+  const addFromSource = async () => {
+    setAdding(true);
+    setMsg(null);
+    try {
+      if (addFile && addFile.size > 4 * 1024 * 1024) throw new Error("The PDF is too big. Please use a PDF under 4 MB.");
+      const body = addFile ? { pdfBase64: await fileToBase64(addFile), fileName: addFile.name } : { url: addUrl.trim() };
+      const data = await callRead(body);
+      setMsg({ type: "ok", text: `"${data.name}" was read and added below. Please check it, then approve.` });
+      setAddUrl("");
+      setAddFile(null);
+    } catch (err) {
+      setMsg({ type: "bad", text: err.message });
+    }
+    setAdding(false);
   };
 
   // Saves the scheme as live + marks the suggestion approved, in one batch
@@ -113,7 +175,7 @@ export default function AiSuggestions({ pending }) {
     setMsg(null);
     try {
       // Same checks as the admin form (name, category, official link, benefits…)
-      const out = formToScheme(schemeToForm({ ...sugg.scheme, id: "" }, DOC_IDS));
+      const out = formToScheme(schemeToForm({ ...sugg.scheme, id: "", isActive: true }, DOC_IDS));
       await publish(sugg, out.id, out.data);
     } catch (err) {
       setMsg({ type: "bad", text: `${err.message} Use "Edit" to fix it first.` });
@@ -147,7 +209,7 @@ export default function AiSuggestions({ pending }) {
         </p>
         <SchemeForm
           key={editing.sugg.id}
-          initial={{ ...editing.sugg.scheme, id: "" }}
+          initial={{ ...editing.sugg.scheme, id: "", isActive: true }}
           existing={editing.existing}
           onSave={async (id, data) => {
             await publish(editing.sugg, id, data);
@@ -204,6 +266,30 @@ export default function AiSuggestions({ pending }) {
             <Icon name="search" size={18} /> {running === "missing" ? "Searching… (up to 1 min)" : "Find missing schemes"}
           </button>
         </div>
+
+        <div className="card flex flex-col gap-3 lg:col-span-2">
+          <div>
+            <h2 className="font-bold">Add from official link or PDF <span className="pill bg-ok-soft text-ok">most reliable</span></h2>
+            <p className="text-sm text-muted">
+              Know a scheme that is missing? Paste its official .gov.in / .nic.in page, or upload its guidelines PDF (under 4 MB).
+              AI reads it and fills every field. You still check it before it goes live.
+            </p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+            <label>
+              <span className="label">Official link</span>
+              <input className="input" type="url" value={addUrl} disabled={!!addFile} onChange={(e) => setAddUrl(e.target.value)} placeholder="https://pmkisan.gov.in/" />
+            </label>
+            <label className="btn cursor-pointer">
+              <Icon name="plus" size={18} /> {addFile ? addFile.name.slice(0, 24) : "or choose PDF"}
+              <input type="file" accept="application/pdf" className="hidden" onChange={(e) => setAddFile(e.target.files?.[0] || null)} />
+            </label>
+            <button className="btn btn-primary" onClick={addFromSource} disabled={adding || (!addFile && !addUrl.trim())}>
+              <Icon name="sparkle" size={18} /> {adding ? "Reading… (up to 1 min)" : "Read with AI"}
+            </button>
+          </div>
+          {addFile && <button className="self-start text-sm text-brand underline" onClick={() => setAddFile(null)}>Remove PDF</button>}
+        </div>
       </div>
 
       {lastRun && (
@@ -213,7 +299,8 @@ export default function AiSuggestions({ pending }) {
           {" · "}{lastRun.mode === "missing"
             ? `missing schemes: ${en(`scat.${lastRun.category}`)} (${lastRun.state || "Central"})`
             : lastRun.mode === "search" ? "Google Search" : `official feeds${lastRun.checkedPosts !== undefined ? ` (${lastRun.checkedPosts} new posts checked)` : ""}`}
-          {" · "}{lastRun.added || 0} added, {lastRun.skipped?.length || 0} skipped
+          {" · "}{lastRun.added || 0} added{lastRun.ideas ? `, ${lastRun.ideas} ideas` : ""}, {lastRun.skipped?.length || 0} skipped
+          {lastRun.note && <><br />{lastRun.note}</>}
           {lastRun.error && <><br />Problem: {lastRun.error}</>}
           {lastRun.skipped?.length > 0 && (
             <details className="mt-2">
@@ -237,6 +324,44 @@ export default function AiSuggestions({ pending }) {
       {pending.map((sugg) => {
         const s = sugg.scheme || {};
         const rules = rulesText(s.rules);
+        if (sugg.needsDetails) {
+          const busy = busyId === sugg.id;
+          return (
+            <article key={sugg.id} className="card flex flex-col gap-3 border-dashed">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-bold">{s.name}</h2>
+                <span className="pill bg-page text-muted">Idea – details not read yet</span>
+                {sugg.kind === "missing" && <span className="pill bg-warn-soft text-warn">Missing scheme</span>}
+                {sugg.kind === "missing" && <span className="pill bg-page text-muted">{s.level === "state" ? `State (${s.rules?.states?.[0] || "?"})` : "Central"}</span>}
+              </div>
+              {sugg.whatIsNew && <p className="text-sm"><b>{sugg.kind === "missing" ? "Why suggested:" : "What's new:"}</b> {sugg.whatIsNew.replace(/^Missing from our website: /, "")}</p>}
+              {sugg.readError && <p className="rounded-xl bg-warn-soft px-3 py-2 text-sm text-warn"><b>Why not read:</b> {sugg.readError}</p>}
+              {sugg.similarTo && <p className="text-sm text-warn">Looks similar to &quot;{sugg.similarTo.name}&quot; (already on the website).</p>}
+              {(s.officialLink || sugg.sourceUrl) && (
+                <a className="text-sm text-brand underline break-all" href={s.officialLink || sugg.sourceUrl} target="_blank" rel="noreferrer">
+                  Open the link yourself: {s.officialLink || sugg.sourceUrl}
+                </a>
+              )}
+              <label>
+                <span className="label">Better official link (optional)</span>
+                <input className="input" type="url" value={links[sugg.id] || ""} onChange={(e) => setLinks({ ...links, [sugg.id]: e.target.value })} placeholder="Paste the correct .gov.in / .nic.in page" />
+              </label>
+              <div className="flex flex-wrap gap-2 border-t border-line pt-3">
+                <button className="btn btn-primary" disabled={busy} onClick={() => readDetails(sugg)}>
+                  <Icon name="refresh" size={18} /> {busy ? "Reading… (up to 1 min)" : "Read details"}
+                </button>
+                <label className={`btn cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
+                  <Icon name="plus" size={18} /> Upload PDF
+                  <input type="file" accept="application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { if (f.size > 4 * 1024 * 1024) setMsg({ type: "bad", text: "The PDF is too big. Please use a PDF under 4 MB." }); else readDetails(sugg, f); } }} />
+                </label>
+                <button className="btn" disabled={busy} onClick={() => openEdit(sugg)}>Fill by hand</button>
+                <button className="btn" disabled={busy} onClick={() => reject(sugg)}>
+                  <Icon name="cross" size={18} /> Reject
+                </button>
+              </div>
+            </article>
+          );
+        }
         return (
           <article key={sugg.id} className="card flex flex-col gap-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -246,7 +371,11 @@ export default function AiSuggestions({ pending }) {
                   <span className="pill bg-[#F4EBFF] text-[#6941C6]">AI – needs check</span>
                   {sugg.kind === "missing"
                     ? <span className="pill bg-warn-soft text-warn">Missing scheme</span>
-                    : <span className="pill bg-ok-soft text-ok">New announcement</span>}
+                    : sugg.kind === "manual"
+                      ? <span className="pill bg-page text-muted">Added by admin</span>
+                      : <span className="pill bg-ok-soft text-ok">New announcement</span>}
+                  {sugg.readVia === "google" && <span className="pill bg-page text-muted">read by Google</span>}
+                  {sugg.readVia === "pdf" && <span className="pill bg-page text-muted">read from PDF</span>}
                   <span className="pill bg-page text-muted">{s.level === "state" ? `State (${s.rules?.states?.[0] || "?"})` : "Central"}</span>
                   <span className="pill bg-brand-soft text-brand">{en(`scat.${s.category}`)}</span>
                 </div>
@@ -255,7 +384,7 @@ export default function AiSuggestions({ pending }) {
               <span className="text-xs text-muted">Found {sugg.foundAt?.toDate ? formatDate(sugg.foundAt.toDate()) : "today"}</span>
             </div>
 
-            {sugg.whatIsNew && <p className="rounded-xl bg-accent-soft px-3 py-2 text-sm"><b>{sugg.kind === "missing" ? "Why suggested:" : "What's new:"}</b> {sugg.whatIsNew.replace(/^Missing from our website: /, "")}</p>}
+            {sugg.whatIsNew && <p className="rounded-xl bg-accent-soft px-3 py-2 text-sm"><b>{sugg.kind === "missing" ? "Why suggested:" : sugg.kind === "manual" ? "Note:" : "What's new:"}</b> {sugg.whatIsNew.replace(/^Missing from our website: /, "")}</p>}
             {sugg.similarTo && (
               <p className="rounded-xl bg-warn-soft px-3 py-2 text-sm text-warn">
                 <b>Looks similar to</b> &quot;{sugg.similarTo.name}&quot; (already on the website). Check it is really a different scheme.

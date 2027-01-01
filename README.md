@@ -218,7 +218,16 @@ How it works
 5. New ones are saved in Firestore **`schemeSuggestions`** with `status: "pending"`, and a run report is saved in **`botRuns`**.
 6. The admin sees **AI suggestions (n)** with the source links, then clicks **Approve**, **Edit** or **Reject**. An approved scheme goes live at once with a **New** badge.
 
-**Missing schemes:** the bot also finds schemes that are **already running but not on our website**. Gemini only names a scheme and its official `.gov.in` / `.nic.in` page. The bot then opens that page and fills every detail from it, so nothing comes from the AI's memory. If the page does not open, the scheme is skipped.
+**Missing schemes:** the bot also finds schemes that are **already running but not on our website**. Gemini only names a scheme and its official `.gov.in` / `.nic.in` website. The bot then reads that page and fills every detail from it, so nothing comes from the AI's memory.
+
+**How official pages are read (v7, `src/lib/server/read-page.js`):**
+1. **Gemini URL context tool** first: Google opens the page for Gemini. This works for pages built with JavaScript and for **PDF guidelines**, which our server could not read before.
+2. If that fails, **our server opens the page itself**: HTML becomes plain text, and a PDF is sent to Gemini as a file.
+3. If both fail, the scheme is **not thrown away**. It is saved as an **idea** (name, link and the reason it could not be read). The admin can press **Read details**, paste a better link, upload the PDF, fill it by hand, or reject it.
+
+**Add from official link or PDF** (admin panel): the most reliable way. The admin pastes an official page or uploads a guidelines PDF (under 4 MB), and AI fills every field. **Fill with AI** in the scheme form also accepts just an official link now.
+
+Set `BOT_URL_CONTEXT=off` only if your Gemini key refuses the URL context tool. The bot then uses only its own page reading.
 
 The daily cron alternates between the two: **new announcements** on even days, and **missing schemes** on odd days (one category at a time: central first, then each state in `BOT_STATES`).
 The admin can also run either one by hand (*Find new announcements* / *Find missing schemes* with a category and level), for example for a demo.
@@ -231,7 +240,7 @@ Setup
 - Publish the new `firestore.rules`.
 - `feeds` mode uses about 4 Gemini requests per run, so it fits in the free tier. If a limit is hit, the run report in the admin panel says so.
 
-Files: `src/lib/server/scheme-bot.js`, `src/lib/server/firebase-admin.js`, `src/app/api/cron/scheme-bot/route.js`, `src/app/api/scheme-bot/run/route.js`, `src/components/admin/AiSuggestions.js`.
+Files: `src/lib/server/scheme-bot.js`, `src/lib/server/read-page.js`, `src/lib/server/firebase-admin.js`, `src/app/api/scheme-bot/read/route.js`, `src/app/api/cron/scheme-bot/route.js`, `src/app/api/scheme-bot/run/route.js`, `src/components/admin/AiSuggestions.js`.
 
 ## When many people use the AI at once
 
@@ -240,4 +249,4 @@ All Gemini calls (chat, translate, Fill with AI, the bot) go through `callGemini
 - **Backup model**: if the main model keeps failing or its daily limit is used up, it tries `GEMINI_FALLBACK_MODELS`.
 - **Time limits**: every request stops after about 20 s, so pages never hang and Vercel's 60 s limit is never hit.
 - **Clear message**: if everything is busy, users see "The AI is busy, try again" with a **Try again** button, instead of a crash. The chat also retries once by itself.
-- **Bot**: opens official pages in parallel, stops at about 48 s, and lists the reason for every skipped scheme in the admin panel. It never reads myscheme.gov.in, because its Terms of Use do not allow bots.
+- **Bot**: reads official pages in parallel, stops at about 50 s, and lists the reason for every skipped scheme in the admin panel. It never reads myscheme.gov.in, because its Terms of Use do not allow bots.
